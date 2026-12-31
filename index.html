@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Todoトラッカー">
+  <title>日別Todoリスト＆月間達成トラッカー</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ベーススタイルと数値の等幅揃え（tabular-nums） */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+      touch-action: manipulation;
+    }
+    /* iPhone Safariで入力フォーカス時の自動ズームを防止 */
+    @media (max-width: 640px) {
+      input[type="text"],
+      input[type="number"],
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* ヒートマップカラー（エメラルド系） */
+    .hm-empty { background-color: #f1f5f9; color: #94a3b8; }
+    .hm-0 { background-color: #ffe4e6; color: #be123c; }
+    .hm-1-39 { background-color: #fef3c7; color: #b45309; }
+    .hm-40-69 { background-color: #ecfccb; color: #4d7c0f; }
+    .hm-70-99 { background-color: #a7f3d0; color: #047857; }
+    .hm-100 { background-color: #10b981; color: #ffffff; }
+
+    /* カレンダーセルのトランジション */
+    .cal-cell {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+    }
+    .cal-cell:hover {
+      transform: translateY(-1px);
+      z-index: 5;
+    }
+
+    /* 円形プログレスリング */
+    .ring-circle {
+      transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* トーストアニメーション */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-anim {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. ヘッダーバー ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+      <!-- タイトル -->
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate">
+          日別Todoトラッカー
+        </h1>
+      </div>
+
+      <!-- タブ切替（メイン / サマリー・管理） -->
+      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold shrink-0">
+        <button id="tabBtnMain" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">
+          カレンダー
+        </button>
+        <button id="tabBtnStats" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition">
+          集計・設定
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== メインコンテンツ ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-5">
+
+    <!-- 【別タブ】集計・設定ビュー（デフォルト非表示） -->
+    <div id="viewStats" class="hidden space-y-5">
+      <!-- 月間サマリーKPIカード（4枚横並び・レスポンシブ） -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- KPI 1: 月平均達成率 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>月平均達成率</span>
+            <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiAvgPct" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0%</span>
+          </div>
+          <p id="kpiAvgSub" class="mt-1 text-[11px] text-slate-500 tabular-nums">記録日数: 0日</p>
+        </div>
+
+        <!-- KPI 2: 100%達成日数 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>100%達成日数</span>
+            <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiPerfectDays" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
+            <span id="kpiPerfectTotal" class="text-sm font-semibold text-slate-400 tabular-nums">/ 0日</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500">タスク設定日のうち満点の日</p>
+        </div>
+
+        <!-- KPI 3: 月間累計作業時間 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>月間累計作業時間</span>
+            <span class="p-1.5 rounded-lg bg-sky-50 text-sky-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </span>
+          </div>
+          <div class="mt-2">
+            <span id="kpiTotalTime" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0分</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500">時間式タスクの実績合計</p>
+        </div>
+
+        <!-- KPI 4: 連続記録ストリーク -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>連続達成ストリーク</span>
+            <span class="p-1.5 rounded-lg bg-orange-50 text-orange-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path></svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiStreak" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
+            <span class="text-sm font-semibold text-slate-500">日連続</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500">達成率80%以上の継続日数</p>
+        </div>
+      </section>
+
+      <!-- テンプレート＆データ管理カード -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">テンプレート・データ管理</h2>
+          <p class="text-xs text-slate-500 mt-0.5">毎日ルーティンの編集やデータのバックアップが行えます</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnOpenTemplate" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"></path></svg>
+            テンプレート編集
+          </button>
+          <button id="btnExportCSV" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path></svg>
+            CSV出力
+          </button>
+          <button id="btnExportJSON" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+            JSON保存
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+            JSON読込
+            <input type="file" id="inputImportJSON" accept=".json" class="hidden">
+          </label>
+          <button id="btnClearSamples" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl hover:bg-rose-100 transition">
+            データ全消去
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 【メインタブ】カレンダー＆選択日のTodoのみ -->
+    <div id="viewMain" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 【左カラム：月間ビュー 60%相当 (7/12)】 -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- 月間カレンダーヒートマップ -->
+        <section id="calendarSwipeArea" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm select-none" style="touch-action: pan-y;">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <!-- 年月表示 & 月移動コントロール -->
+            <div class="flex items-center gap-1">
+              <button id="btnPrevMonth" title="前月" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+              </button>
+              <span id="currentMonthLabel" class="px-1.5 text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums min-w-[116px] text-center">
+                2026年12月
+              </span>
+              <button id="btnNextMonth" title="翌月" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+              </button>
+              <button id="btnGoToday" class="ml-1 px-2.5 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition">
+                今日
+              </button>
+            </div>
+            <!-- 週始まり切り替え -->
+            <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+              <button id="btnStartMon" class="px-2 py-1 rounded-md bg-white text-slate-900 shadow-sm transition">月曜始まり</button>
+              <button id="btnStartSun" class="px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">日曜始まり</button>
+            </div>
+          </div>
+
+          <!-- 曜日ヘッダー -->
+          <div id="calendarWeekdays" class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-1.5 text-center text-[11px] font-bold text-slate-500">
+            <!-- JSで生成 -->
+          </div>
+
+          <!-- カレンダー本体グリッド -->
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+            <!-- JSで生成 -->
+          </div>
+
+          <!-- 凡例 -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold text-slate-600">凡例:</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm hm-empty border border-slate-200"></span>未登録</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm hm-0"></span>0%</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm hm-1-39"></span>1-39%</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm hm-40-69"></span>40-69%</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm hm-70-99"></span>70-99%</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm hm-100"></span>100%</span>
+            </div>
+            <span class="text-slate-400">※セル下部のバー＝達成率</span>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 【右カラム：選択日のTodoリストパネル 40%相当 (5/12)】 -->
+      <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+
+        <!-- 選択日ヘッダー & 円形プログレスリング -->
+        <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="selectedDateBadge" class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800 hidden">今日</span>
+              <h2 id="selectedDateTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate tabular-nums">
+                2026年12月31日（木）
+              </h2>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-600 tabular-nums">
+              <span id="daySubItems">完了: 0/0項目</span>
+              <span id="daySubTime" class="text-sky-700">時間: 0 / 0分</span>
+            </div>
+            <p class="mt-1.5 text-[10px] text-slate-400 leading-snug" title="チェック式は完了=100%/未完了=0%、時間式はmin(実施分÷目標分, 100%)の平均値です。">
+              ※各項目達成率の平均（チェック式=0/100%、時間式=実施分÷目標分、上限100%）
+            </p>
+          </div>
+
+          <!-- 円形プログレスリング -->
+          <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+            <svg class="w-20 h-20" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="33" fill="none" stroke="#e2e8f0" stroke-width="7"></circle>
+              <circle id="dayProgressRing" class="ring-circle" cx="40" cy="40" r="33" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="207.35" stroke-dashoffset="207.35"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="dayProgressPct" class="text-lg font-extrabold text-slate-900 tabular-nums leading-none">-</span>
+              <span class="text-[9px] font-bold text-slate-400 mt-0.5">達成率</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- クイック操作ボタン -->
+        <div class="px-4 sm:px-5 py-2.5 border-b border-slate-100 flex flex-wrap items-center gap-2 bg-white">
+          <button id="btnCopyPrevDay" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            前日からコピー
+          </button>
+          <button id="btnApplyTemplate" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            テンプレート適用
+          </button>
+          <button id="btnClearDay" class="ml-auto inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+            すべてクリア
+          </button>
+        </div>
+
+        <!-- Todo項目リスト -->
+        <div id="todoListContainer" class="p-4 sm:p-5 space-y-2.5 flex-1 max-h-[460px] overflow-y-auto">
+          <!-- JSで描画 -->
+        </div>
+
+        <!-- 新規Todo追加フォーム -->
+        <form id="addTodoForm" class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">新しいTodoを追加</span>
+            <!-- モード切替トグル -->
+            <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-[11px] font-semibold">
+              <button type="button" id="modeBtnCheck" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition">
+                チェック式
+              </button>
+              <button type="button" id="modeBtnTime" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">
+                時間式（分）
+              </button>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="inputTodoTitle" placeholder="タスク名（例：英語学習、朝のストレッチ）" class="flex-1 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" required>
+            <button type="submit" class="px-4 py-2 text-sm font-bold bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition shadow-sm shrink-0">
+              追加
+            </button>
+          </div>
+
+          <!-- 時間式選択時のみ表示 -->
+          <div id="timeTargetSection" class="hidden flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-600">目標分数:</span>
+            <input type="number" id="inputTodoTarget" value="30" min="1" max="1440" class="w-20 px-2.5 py-1.5 text-sm font-bold text-center bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <span class="text-xs text-slate-500">分</span>
+            <div class="flex items-center gap-1 ml-1">
+              <button type="button" data-preset="15" class="preset-chip px-2 py-1 text-[11px] font-semibold bg-white border border-slate-200 rounded-md hover:border-emerald-400 hover:text-emerald-700 transition">15分</button>
+              <button type="button" data-preset="30" class="preset-chip px-2 py-1 text-[11px] font-semibold bg-emerald-50 border border-emerald-300 text-emerald-700 rounded-md transition">30分</button>
+              <button type="button" data-preset="45" class="preset-chip px-2 py-1 text-[11px] font-semibold bg-white border border-slate-200 rounded-md hover:border-emerald-400 hover:text-emerald-700 transition">45分</button>
+              <button type="button" data-preset="60" class="preset-chip px-2 py-1 text-[11px] font-semibold bg-white border border-slate-200 rounded-md hover:border-emerald-400 hover:text-emerald-700 transition">60分</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- ひとことメモ欄 -->
+        <div class="px-4 sm:px-5 py-3 bg-white border-t border-slate-200">
+          <label for="inputDayNote" class="block text-[11px] font-bold text-slate-500 mb-1">ひとこと振り返りメモ</label>
+          <textarea id="inputDayNote" rows="2" placeholder="今日の気づきや感想を残しましょう..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== 4. テンプレート設定モーダル ==================== -->
+  <div id="templateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">毎日ルーティン（テンプレート）</h3>
+          <p class="text-[11px] text-slate-500">定番のTodoを登録してワンクリックで展開できます</p>
+        </div>
+        <button id="btnCloseTemplate" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- テンプレートリスト -->
+      <div id="templateList" class="p-5 space-y-2 overflow-y-auto flex-1">
+        <!-- JSで描画 -->
+      </div>
+
+      <!-- テンプレート項目追加フォーム -->
+      <form id="addTemplateForm" class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap gap-2 items-center">
+        <input type="text" id="tplTitle" placeholder="新しい定番タスク名" class="flex-1 min-w-[160px] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required>
+        <select id="tplType" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="check">チェック式</option>
+          <option value="time">時間式</option>
+        </select>
+        <input type="number" id="tplTarget" value="30" min="1" max="1440" class="w-16 px-2 py-1.5 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg hidden tabular-nums">
+        <button type="submit" class="px-3 py-1.5 text-xs font-bold bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition">追加</button>
+      </form>
+
+      <!-- 一括適用アクション -->
+      <div class="px-5 py-3 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2 bg-white">
+        <button id="btnApplyTplToEmptyMonth" class="px-3 py-2 text-xs font-semibold bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 transition">
+          今月の空き日すべてに適用
+        </button>
+        <button id="btnApplyTplToSelected" class="px-3.5 py-2 text-xs font-bold bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition shadow-sm">
+          選択中の日に適用
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知コンテナ -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 定数・状態管理
+      // ============================================================
+      const STORAGE_KEY = 'daily_todo_monthly_tracker_v1';
+      const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'];
+
+      // デフォルトの毎日ルーティンテンプレート
+      const DEFAULT_TEMPLATE = [
+        { id: 'tpl-1', title: '朝のストレッチ', type: 'check', targetMinutes: 0 },
+        { id: 'tpl-2', title: '英語学習', type: 'time', targetMinutes: 30 },
+        { id: 'tpl-3', title: '読書', type: 'time', targetMinutes: 20 },
+        { id: 'tpl-4', title: '振り返りメモ', type: 'check', targetMinutes: 0 }
+      ];
+
+      // アプリ全体状態
+      const today = new Date();
+      let state = {
+        viewYear: today.getFullYear(),
+        viewMonth: today.getMonth(), // 0-11
+        selectedDate: formatDateKey(today),
+        weekStart: 1, // 1: 月曜始まり, 0: 日曜始まり
+        addMode: 'check', // 'check' | 'time'
+        data: {
+          days: {}, // { 'YYYY-MM-DD': { items: [...], note: '' } }
+          template: [...DEFAULT_TEMPLATE]
+        }
+      };
+
+      // 簡易カウントアップタイマー管理
+      let activeTimer = {
+        itemId: null,
+        dateKey: null,
+        startedAt: null,
+        intervalId: null
+      };
+
+      // ============================================================
+      // ユーティリティ関数
+      // ============================================================
+      function formatDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatDisplayDate(key) {
+        const dt = parseDateKey(key);
+        return `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日（${WEEKDAYS_JA[dt.getDay()]}）`;
+      }
+
+      function formatMinutesToHM(totalMin) {
+        const m = Math.round(totalMin);
+        if (m < 60) return `${m}分`;
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return rem === 0 ? `${h}時間` : `${h}時間${rem}分`;
+      }
+
+      function generateId(prefix = 'id') {
+        return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colorCls = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+        el.className = `toast-anim px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg ${colorCls}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      }
+
+      // ============================================================
+      // 達成率・統計計算（ゼロ除算ガード付き）
+      // ============================================================
+      function getItemProgress(item) {
+        if (item.type === 'check') {
+          return item.completed ? 100 : 0;
+        }
+        const target = Number(item.targetMinutes) || 0;
+        const actual = Number(item.actualMinutes) || 0;
+        if (target <= 0) return actual > 0 ? 100 : 0;
+        return Math.min(actual / target, 1) * 100;
+      }
+
+      function getDayStats(dateKey) {
+        const day = state.data.days[dateKey];
+        if (!day || !Array.isArray(day.items) || day.items.length === 0) {
+          return {
+            hasTasks: false,
+            pct: null,
+            completedCount: 0,
+            totalCount: 0,
+            actualMinutes: 0,
+            targetMinutes: 0
+          };
+        }
+        let sumPct = 0;
+        let completedCount = 0;
+        let actualMinutes = 0;
+        let targetMinutes = 0;
+
+        for (const item of day.items) {
+          const p = getItemProgress(item);
+          sumPct += p;
+          if (p >= 100) completedCount++;
+          if (item.type === 'time') {
+            actualMinutes += Math.max(0, Number(item.actualMinutes) || 0);
+            targetMinutes += Math.max(0, Number(item.targetMinutes) || 0);
+          }
+        }
+
+        return {
+          hasTasks: true,
+          pct: Math.round(sumPct / day.items.length),
+          completedCount,
+          totalCount: day.items.length,
+          actualMinutes: Math.round(actualMinutes),
+          targetMinutes: Math.round(targetMinutes)
+        };
+      }
+
+      function getHeatmapClass(stats) {
+        if (!stats.hasTasks || stats.pct === null) return 'hm-empty';
+        if (stats.pct === 0) return 'hm-0';
+        if (stats.pct < 40) return 'hm-1-39';
+        if (stats.pct < 70) return 'hm-40-69';
+        if (stats.pct < 100) return 'hm-70-99';
+        return 'hm-100';
+      }
+
+      function getBarColor(stats) {
+        if (!stats.hasTasks || stats.pct === null) return '#e2e8f0';
+        if (stats.pct === 0) return '#fda4af';
+        if (stats.pct < 40) return '#fcd34d';
+        if (stats.pct < 70) return '#a3e635';
+        if (stats.pct < 100) return '#34d399';
+        return '#059669';
+      }
+
+      function ensureDayObject(dateKey) {
+        if (!state.data.days[dateKey]) {
+          state.data.days[dateKey] = { items: [], note: '' };
+        }
+        return state.data.days[dateKey];
+      }
+
+      // ============================================================
+      // データ永続化 & サンプルデータ生成
+      // ============================================================
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        } catch (e) {
+          console.error('保存エラー:', e);
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            seedSampleData();
+            saveToStorage();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.data.days = parsed.days || {};
+            state.data.template = Array.isArray(parsed.template) && parsed.template.length > 0
+              ? parsed.template
+              : [...DEFAULT_TEMPLATE];
+          }
+        } catch (e) {
+          console.error('読み込みエラー:', e);
+          seedSampleData();
+        }
+      }
+
+      function seedSampleData() {
+        const y = today.getFullYear();
+        const m = today.getMonth();
+        const currentDay = today.getDate();
+
+        const presets = [
+          { offset: -10, stretch: true, eng: 30, read: 20, memo: true, note: '集中して全部できた！' },
+          { offset: -8, stretch: true, eng: 20, read: 15, memo: false, note: '少し疲れたので早めに休憩。' },
+          { offset: -6, stretch: false, eng: 10, read: 0, memo: false, note: '移動が多くてあまり進まず。' },
+          { offset: -5, stretch: true, eng: 30, read: 25, memo: true, note: '読書が面白くて予定より多めに。' },
+          { offset: -4, stretch: true, eng: 30, read: 20, memo: true, note: 'いいリズムで継続中。' },
+          { offset: -3, stretch: true, eng: 25, read: 20, memo: true, note: 'あと少しで英語目標達成だった。' },
+          { offset: -2, stretch: true, eng: 35, read: 20, memo: true, note: 'パーフェクト達成！' },
+          { offset: -1, stretch: true, eng: 30, read: 20, memo: true, note: '昨日も100%キープ。' },
+          { offset: 0, stretch: true, eng: 15, read: 10, memo: false, note: '今日ものんびり頑張ろう。' }
+        ];
+
+        presets.forEach(p => {
+          const d = currentDay + p.offset;
+          if (d < 1) return;
+          const dt = new Date(y, m, d);
+          const key = formatDateKey(dt);
+          state.data.days[key] = {
+            items: [
+              { id: generateId('s'), title: '朝のストレッチ', type: 'check', completed: p.stretch },
+              { id: generateId('s'), title: '英語学習', type: 'time', targetMinutes: 30, actualMinutes: p.eng },
+              { id: generateId('s'), title: '読書', type: 'time', targetMinutes: 20, actualMinutes: p.read },
+              { id: generateId('s'), title: '振り返りメモ', type: 'check', completed: p.memo }
+            ],
+            note: p.note
+          };
+        });
+      }
+
+      // ============================================================
+      // レンダリング全体
+      // ============================================================
+      function renderAll() {
+        document.getElementById('currentMonthLabel').textContent = `${state.viewYear}年${state.viewMonth + 1}月`;
+        renderKPIs();
+        renderCalendar();
+        renderDayPanel();
+      }
+
+      // --- KPIレンダリング ---
+      function renderKPIs() {
+        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        let activeDays = 0;
+        let sumPct = 0;
+        let perfectDays = 0;
+        let totalMinutes = 0;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const st = getDayStats(key);
+          if (st.hasTasks) {
+            activeDays++;
+            sumPct += st.pct;
+            if (st.pct === 100) perfectDays++;
+            totalMinutes += st.actualMinutes;
+          }
+        }
+
+        const avgPct = activeDays > 0 ? Math.round(sumPct / activeDays) : 0;
+
+        // 連続記録ストリーク（選択日または今日を起点に達成率80%以上をカウント）
+        let streak = 0;
+        let cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const todayStats = getDayStats(formatDateKey(cursor));
+        if (!todayStats.hasTasks || todayStats.pct < 80) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        while (true) {
+          const k = formatDateKey(cursor);
+          const st = getDayStats(k);
+          if (st.hasTasks && st.pct >= 80) {
+            streak++;
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+
+        document.getElementById('kpiAvgPct').textContent = activeDays > 0 ? `${avgPct}%` : '-';
+        document.getElementById('kpiAvgSub').textContent = `記録日数: ${activeDays}日 / ${daysInMonth}日`;
+        document.getElementById('kpiPerfectDays').textContent = String(perfectDays);
+        document.getElementById('kpiPerfectTotal').textContent = `/ ${activeDays}日`;
+        document.getElementById('kpiTotalTime').textContent = formatMinutesToHM(totalMinutes);
+        document.getElementById('kpiStreak').textContent = String(streak);
+      }
+
+      // --- カレンダーヒートマップ ---
+      function renderCalendar() {
+        const weekdaysEl = document.getElementById('calendarWeekdays');
+        const gridEl = document.getElementById('calendarGrid');
+        const labels = state.weekStart === 1
+          ? ['月', '火', '水', '木', '金', '土', '日']
+          : ['日', '月', '火', '水', '木', '金', '土'];
+
+        weekdaysEl.innerHTML = labels.map((l, idx) => {
+          const color = (state.weekStart === 1 && idx === 5) || (state.weekStart === 0 && idx === 6)
+            ? 'text-sky-600'
+            : (state.weekStart === 1 && idx === 6) || (state.weekStart === 0 && idx === 0)
+            ? 'text-rose-500'
+            : 'text-slate-500';
+          return `<div class="${color}">${l}</div>`;
+        }).join('');
+
+        const firstDay = new Date(state.viewYear, state.viewMonth, 1);
+        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        let leadingBlanks = firstDay.getDay() - state.weekStart;
+        if (leadingBlanks < 0) leadingBlanks += 7;
+
+        const todayKey = formatDateKey(today);
+        let html = '';
+
+        for (let i = 0; i < leadingBlanks; i++) {
+          html += `<div class="h-16 sm:h-20 rounded-xl bg-transparent"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const st = getDayStats(key);
+          const hmClass = getHeatmapClass(st);
+          const isSelected = key === state.selectedDate;
+          const isToday = key === todayKey;
+          const ringClass = isSelected ? 'ring-2 ring-slate-900 ring-offset-2 shadow-md' : 'border border-black/5';
+          const barColor = st.pct === 100 ? 'rgba(255,255,255,0.85)' : '#10b981';
+
+          html += `
+            <button type="button" data-date="${key}" class="cal-cell relative h-16 sm:h-20 p-1.5 sm:p-2 rounded-xl flex flex-col justify-between text-left ${hmClass} ${ringClass}">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold tabular-nums leading-none ${isToday ? 'underline decoration-2 underline-offset-2' : ''}">${d}</span>
+                ${st.hasTasks && st.actualMinutes > 0
+                  ? `<span class="hidden sm:inline text-[9px] font-semibold opacity-85 tabular-nums">${st.actualMinutes}分</span>`
+                  : ''}
+              </div>
+              <div class="text-center w-full my-auto">
+                <span class="text-xs sm:text-sm font-extrabold tabular-nums">${st.hasTasks ? `${st.pct}%` : '-'}</span>
+              </div>
+              <div class="w-full h-1 rounded-full bg-black/10 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${st.hasTasks ? st.pct : 0}%; background-color:${barColor};"></div>
+              </div>
+            </button>
+          `;
+        }
+
+        gridEl.innerHTML = html;
+
+        gridEl.querySelectorAll('button[data-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedDate = btn.dataset.date;
+            renderAll();
+          });
+        });
+      }
+
+      // --- 右パネル：選択日のTodoリスト ---
+      function renderDayPanel() {
+        const key = state.selectedDate;
+        const todayKey = formatDateKey(today);
+        const st = getDayStats(key);
+        const dayObj = state.data.days[key] || { items: [], note: '' };
+
+        document.getElementById('selectedDateTitle').textContent = formatDisplayDate(key);
+        const badge = document.getElementById('selectedDateBadge');
+        badge.classList.toggle('hidden', key !== todayKey);
+
+        document.getElementById('daySubItems').textContent = `完了: ${st.completedCount}/${st.totalCount}項目`;
+        document.getElementById('daySubTime').textContent = `時間: ${st.actualMinutes} / ${st.targetMinutes}分`;
+
+        // 円形リング更新 (r=33 -> circumference ? 207.35)
+        const circumference = 207.35;
+        const ring = document.getElementById('dayProgressRing');
+        const pctLabel = document.getElementById('dayProgressPct');
+        if (!st.hasTasks) {
+          ring.style.strokeDashoffset = String(circumference);
+          ring.style.stroke = '#cbd5e1';
+          pctLabel.textContent = '-';
+        } else {
+          const offset = circumference * (1 - st.pct / 100);
+          ring.style.strokeDashoffset = String(offset);
+          ring.style.stroke = st.pct === 100 ? '#059669' : st.pct >= 70 ? '#10b981' : st.pct >= 40 ? '#84cc16' : st.pct > 0 ? '#f59e0b' : '#f43f5e';
+          pctLabel.textContent = `${st.pct}%`;
+        }
+
+        // メモ欄同期
+        const noteEl = document.getElementById('inputDayNote');
+        if (document.activeElement !== noteEl) {
+          noteEl.value = dayObj.note || '';
+        }
+
+        // Todo項目リスト描画
+        const container = document.getElementById('todoListContainer');
+        if (!dayObj.items || dayObj.items.length === 0) {
+          container.innerHTML = `
+            <div class="py-10 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+              <p class="text-sm font-bold text-slate-500">この日のTodoはまだありません</p>
+              <p class="text-xs text-slate-400 mt-1">下のフォームから追加するか、「テンプレート適用」を押してください</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = dayObj.items.map(item => {
+          const pct = Math.round(getItemProgress(item));
+          const isDone = pct >= 100;
+
+          if (item.type === 'check') {
+            return `
+              <div class="group p-3 rounded-xl border ${isDone ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'} flex items-center gap-3 transition">
+                <button type="button" data-action="toggle-check" data-id="${item.id}" class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${isDone ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-emerald-500 bg-white'}">
+                  ${isDone ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                </button>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold truncate ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.title)}</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                  ${pct}%
+                </span>
+                <button type="button" data-action="delete" data-id="${item.id}" title="削除" class="p-1 text-slate-300 hover:text-rose-500 rounded-lg hover:bg-rose-50 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+              </div>
+            `;
+          } else {
+            const actual = Number(item.actualMinutes) || 0;
+            const target = Number(item.targetMinutes) || 30;
+            const isTiming = activeTimer.itemId === item.id && activeTimer.dateKey === key;
+            return `
+              <div class="p-3.5 rounded-xl border ${isDone ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200'} space-y-2.5 transition">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-sky-100 text-sky-700 shrink-0">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </span>
+                    <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(item.title)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-xs font-bold text-slate-600 tabular-nums">${actual} / ${target}分</span>
+                    <span class="px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums ${isDone ? 'bg-emerald-100 text-emerald-700' : pct > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}">${pct}%</span>
+                    <button type="button" data-action="delete" data-id="${item.id}" title="削除" class="p-1 text-slate-300 hover:text-rose-500 rounded-lg hover:bg-rose-50 transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- プログレスバー -->
+                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-emerald-500' : 'bg-sky-500'}" style="width:${Math.min(pct, 100)}%"></div>
+                </div>
+
+                <!-- 分数入力・クイック加算・タイマー -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <input type="number" data-action="set-min" data-id="${item.id}" value="${actual}" min="0" max="1440" class="w-14 px-1.5 py-1 text-xs font-bold text-center bg-slate-50 border border-slate-200 rounded-lg tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="button" data-action="add-min" data-id="${item.id}" data-val="5" class="px-2 py-1 text-[11px] font-bold bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition tabular-nums">+5</button>
+                    <button type="button" data-action="add-min" data-id="${item.id}" data-val="10" class="px-2 py-1 text-[11px] font-bold bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition tabular-nums">+10</button>
+                    <button type="button" data-action="add-min" data-id="${item.id}" data-val="15" class="px-2 py-1 text-[11px] font-bold bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition tabular-nums">+15</button>
+                    <button type="button" data-action="add-min" data-id="${item.id}" data-val="30" class="px-2 py-1 text-[11px] font-bold bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition tabular-nums">+30</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-action="toggle-timer" data-id="${item.id}" class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold rounded-lg transition ${isTiming ? 'bg-rose-100 text-rose-700 animate-pulse' : 'bg-sky-50 text-sky-700 hover:bg-sky-100'}">
+                      ${isTiming ? '停止・記録' : 'タイマー'}
+                    </button>
+                    <button type="button" data-action="reset-min" data-id="${item.id}" title="0分にリセット" class="px-1.5 py-1 text-[11px] text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition">0</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        }).join('');
+
+        // イベント委譲
+        container.querySelectorAll('[data-action="toggle-check"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = dayObj.items.find(i => i.id === btn.dataset.id);
+            if (!item) return;
+            item.completed = !item.completed;
+            saveToStorage();
+            renderAll();
+          });
+        });
+
+        container.querySelectorAll('[data-action="add-min"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = dayObj.items.find(i => i.id === btn.dataset.id);
+            if (!item) return;
+            item.actualMinutes = Math.max(0, (Number(item.actualMinutes) || 0) + Number(btn.dataset.val));
+            saveToStorage();
+            renderAll();
+          });
+        });
+
+        container.querySelectorAll('[data-action="set-min"]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const item = dayObj.items.find(i => i.id === inp.dataset.id);
+            if (!item) return;
+            item.actualMinutes = Math.max(0, Number(inp.value) || 0);
+            saveToStorage();
+            renderAll();
+          });
+        });
+
+        container.querySelectorAll('[data-action="reset-min"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = dayObj.items.find(i => i.id === btn.dataset.id);
+            if (!item) return;
+            item.actualMinutes = 0;
+            saveToStorage();
+            renderAll();
+          });
+        });
+
+        container.querySelectorAll('[data-action="toggle-timer"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = dayObj.items.find(i => i.id === btn.dataset.id);
+            if (!item) return;
+            if (activeTimer.itemId === item.id && activeTimer.dateKey === key) {
+              const elapsedMin = Math.max(1, Math.round((Date.now() - activeTimer.startedAt) / 60000));
+              item.actualMinutes = (Number(item.actualMinutes) || 0) + elapsedMin;
+              activeTimer = { itemId: null, dateKey: null, startedAt: null, intervalId: null };
+              saveToStorage();
+              renderAll();
+              showToast(`「${item.title}」に +${elapsedMin}分 記録しました`);
+            } else {
+              activeTimer = { itemId: item.id, dateKey: key, startedAt: Date.now(), intervalId: null };
+              renderDayPanel();
+              showToast(`「${item.title}」のタイマーを開始しました`, 'info');
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-action="delete"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            dayObj.items = dayObj.items.filter(i => i.id !== btn.dataset.id);
+            saveToStorage();
+            renderAll();
+          });
+        });
+      }
+
+      // ============================================================
+      // テンプレートモーダル
+      // ============================================================
+      function renderTemplateList() {
+        const list = document.getElementById('templateList');
+        if (!state.data.template || state.data.template.length === 0) {
+          list.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">テンプレート項目がありません</p>`;
+          return;
+        }
+        list.innerHTML = state.data.template.map(tpl => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(tpl.title)}</div>
+              <div class="text-[11px] font-semibold text-slate-500">
+                ${tpl.type === 'check' ? 'チェック式（出来たか）' : `時間式（目標 ${tpl.targetMinutes}分）`}
+              </div>
+            </div>
+            <button type="button" data-tpl-del="${tpl.id}" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-tpl-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.data.template = state.data.template.filter(t => t.id !== btn.dataset.tplDel);
+            saveToStorage();
+            renderTemplateList();
+          });
+        });
+      }
+
+      function applyTemplateToDate(dateKey) {
+        if (!state.data.template.length) {
+          showToast('テンプレートが空です', 'error');
+          return;
+        }
+        const dayObj = ensureDayObject(dateKey);
+        state.data.template.forEach(tpl => {
+          if (tpl.type === 'check') {
+            dayObj.items.push({ id: generateId('t'), title: tpl.title, type: 'check', completed: false });
+          } else {
+            dayObj.items.push({ id: generateId('t'), title: tpl.title, type: 'time', targetMinutes: tpl.targetMinutes || 30, actualMinutes: 0 });
+          }
+        });
+        saveToStorage();
+      }
+
+      // ============================================================
+      // イベントリスナー登録
+      // ============================================================
+      function bindEvents() {
+        // タブ切替（メイン：カレンダー / 別タブ：集計・設定）
+        const tabMain = document.getElementById('tabBtnMain');
+        const tabStats = document.getElementById('tabBtnStats');
+        const viewMain = document.getElementById('viewMain');
+        const viewStats = document.getElementById('viewStats');
+
+        tabMain.addEventListener('click', () => {
+          viewMain.classList.remove('hidden');
+          viewStats.classList.add('hidden');
+          tabMain.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition';
+          tabStats.className = 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition';
+        });
+
+        tabStats.addEventListener('click', () => {
+          viewStats.classList.remove('hidden');
+          viewMain.classList.add('hidden');
+          tabStats.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition';
+          tabMain.className = 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition';
+          renderKPIs();
+        });
+
+        // 月移動（ボタン＆スワイプ共通）
+        const goPrevMonth = () => {
+          state.viewMonth--;
+          if (state.viewMonth < 0) {
+            state.viewMonth = 11;
+            state.viewYear--;
+          }
+          renderAll();
+        };
+        const goNextMonth = () => {
+          state.viewMonth++;
+          if (state.viewMonth > 11) {
+            state.viewMonth = 0;
+            state.viewYear++;
+          }
+          renderAll();
+        };
+
+        document.getElementById('btnPrevMonth').addEventListener('click', goPrevMonth);
+        document.getElementById('btnNextMonth').addEventListener('click', goNextMonth);
+
+        // カレンダーの左右スワイプで月遷移（iPhone Safari対応）
+        const swipeArea = document.getElementById('calendarSwipeArea');
+        let touchStartX = 0;
+        let touchStartY = 0;
+        swipeArea.addEventListener('touchstart', e => {
+          touchStartX = e.changedTouches[0].screenX;
+          touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        swipeArea.addEventListener('touchend', e => {
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          const dy = e.changedTouches[0].screenY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            if (dx < 0) {
+              goNextMonth();
+            } else {
+              goPrevMonth();
+            }
+          }
+        }, { passive: true });
+
+        document.getElementById('btnGoToday').addEventListener('click', () => {
+          const now = new Date();
+          state.viewYear = now.getFullYear();
+          state.viewMonth = now.getMonth();
+          state.selectedDate = formatDateKey(now);
+          renderAll();
+        });
+
+        // 週始まり切り替え
+        document.getElementById('btnStartMon').addEventListener('click', () => {
+          state.weekStart = 1;
+          document.getElementById('btnStartMon').className = 'px-2 py-1 rounded-md bg-white text-slate-900 shadow-sm transition';
+          document.getElementById('btnStartSun').className = 'px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+          renderCalendar();
+        });
+
+        document.getElementById('btnStartSun').addEventListener('click', () => {
+          state.weekStart = 0;
+          document.getElementById('btnStartSun').className = 'px-2 py-1 rounded-md bg-white text-slate-900 shadow-sm transition';
+          document.getElementById('btnStartMon').className = 'px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+          renderCalendar();
+        });
+
+        // 追加モード切替
+        const modeCheck = document.getElementById('modeBtnCheck');
+        const modeTime = document.getElementById('modeBtnTime');
+        const timeSection = document.getElementById('timeTargetSection');
+
+        modeCheck.addEventListener('click', () => {
+          state.addMode = 'check';
+          modeCheck.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition';
+          modeTime.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+          timeSection.classList.add('hidden');
+          timeSection.classList.remove('flex');
+        });
+
+        modeTime.addEventListener('click', () => {
+          state.addMode = 'time';
+          modeTime.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition';
+          modeCheck.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+          timeSection.classList.remove('hidden');
+          timeSection.classList.add('flex');
+        });
+
+        // 分数プリセットチップ
+        document.querySelectorAll('.preset-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            document.getElementById('inputTodoTarget').value = chip.dataset.preset;
+            document.querySelectorAll('.preset-chip').forEach(c => {
+              c.className = 'preset-chip px-2 py-1 text-[11px] font-semibold bg-white border border-slate-200 rounded-md hover:border-emerald-400 hover:text-emerald-700 transition';
+            });
+            chip.className = 'preset-chip px-2 py-1 text-[11px] font-semibold bg-emerald-50 border border-emerald-300 text-emerald-700 rounded-md transition';
+          });
+        });
+
+        // 新規Todo追加
+        document.getElementById('addTodoForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const titleEl = document.getElementById('inputTodoTitle');
+          const title = titleEl.value.trim();
+          if (!title) return;
+
+          const dayObj = ensureDayObject(state.selectedDate);
+          if (state.addMode === 'check') {
+            dayObj.items.push({ id: generateId('todo'), title, type: 'check', completed: false });
+          } else {
+            const target = Math.max(1, Number(document.getElementById('inputTodoTarget').value) || 30);
+            dayObj.items.push({ id: generateId('todo'), title, type: 'time', targetMinutes: target, actualMinutes: 0 });
+          }
+
+          titleEl.value = '';
+          saveToStorage();
+          renderAll();
+          showToast(`「${title}」を追加しました`);
+        });
+
+        // メモ保存
+        document.getElementById('inputDayNote').addEventListener('input', e => {
+          const dayObj = ensureDayObject(state.selectedDate);
+          dayObj.note = e.target.value;
+          saveToStorage();
+        });
+
+        // 前日からコピー
+        document.getElementById('btnCopyPrevDay').addEventListener('click', () => {
+          const dt = parseDateKey(state.selectedDate);
+          dt.setDate(dt.getDate() - 1);
+          const prevKey = formatDateKey(dt);
+          const prevDay = state.data.days[prevKey];
+          if (!prevDay || !prevDay.items || prevDay.items.length === 0) {
+            showToast('前日のTodoデータがありません', 'error');
+            return;
+          }
+          const curDay = ensureDayObject(state.selectedDate);
+          prevDay.items.forEach(item => {
+            if (item.type === 'check') {
+              curDay.items.push({ id: generateId('c'), title: item.title, type: 'check', completed: false });
+            } else {
+              curDay.items.push({ id: generateId('c'), title: item.title, type: 'time', targetMinutes: item.targetMinutes, actualMinutes: 0 });
+            }
+          });
+          saveToStorage();
+          renderAll();
+          showToast('前日のTodoをコピーしました');
+        });
+
+        // テンプレート適用（右パネル）
+        document.getElementById('btnApplyTemplate').addEventListener('click', () => {
+          applyTemplateToDate(state.selectedDate);
+          renderAll();
+          showToast('テンプレートを適用しました');
+        });
+
+        // 当日クリア
+        document.getElementById('btnClearDay').addEventListener('click', () => {
+          const dayObj = state.data.days[state.selectedDate];
+          if (!dayObj || (!dayObj.items.length && !dayObj.note)) return;
+          delete state.data.days[state.selectedDate];
+          saveToStorage();
+          renderAll();
+          showToast('選択日のTodoをクリアしました', 'info');
+        });
+
+        // テンプレートモーダル開閉
+        const modal = document.getElementById('templateModal');
+        document.getElementById('btnOpenTemplate').addEventListener('click', () => {
+          renderTemplateList();
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+        document.getElementById('btnCloseTemplate').addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+        modal.addEventListener('click', e => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+
+        document.getElementById('tplType').addEventListener('change', e => {
+          document.getElementById('tplTarget').classList.toggle('hidden', e.target.value !== 'time');
+        });
+
+        document.getElementById('addTemplateForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const title = document.getElementById('tplTitle').value.trim();
+          const type = document.getElementById('tplType').value;
+          const target = Math.max(1, Number(document.getElementById('tplTarget').value) || 30);
+          if (!title) return;
+          state.data.template.push({
+            id: generateId('tpl'),
+            title,
+            type,
+            targetMinutes: type === 'time' ? target : 0
+          });
+          document.getElementById('tplTitle').value = '';
+          saveToStorage();
+          renderTemplateList();
+          showToast('テンプレートに追加しました');
+        });
+
+        document.getElementById('btnApplyTplToSelected').addEventListener('click', () => {
+          applyTemplateToDate(state.selectedDate);
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          renderAll();
+          showToast('選択中の日にテンプレートを適用しました');
+        });
+
+        document.getElementById('btnApplyTplToEmptyMonth').addEventListener('click', () => {
+          const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+          let count = 0;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const key = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            if (!state.data.days[key] || state.data.days[key].items.length === 0) {
+              applyTemplateToDate(key);
+              count++;
+            }
+          }
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          renderAll();
+          showToast(`今月の空き日（${count}日）に適用しました`);
+        });
+
+        // CSV出力
+        document.getElementById('btnExportCSV').addEventListener('click', () => {
+          const rows = [['日付', 'タスク名', '種別', '完了', '実績分', '目標分', '項目達成率(%)', 'メモ']];
+          const keys = Object.keys(state.data.days).sort();
+          keys.forEach(k => {
+            const day = state.data.days[k];
+            const note = (day.note || '').replace(/"/g, '""');
+            (day.items || []).forEach(item => {
+              const pct = Math.round(getItemProgress(item));
+              rows.push([
+                k,
+                `"${item.title.replace(/"/g, '""')}"`,
+                item.type === 'check' ? 'チェック式' : '時間式',
+                item.type === 'check' ? (item.completed ? '完了' : '未完了') : (pct >= 100 ? '達成' : '進行中'),
+                item.type === 'time' ? (item.actualMinutes || 0) : '',
+                item.type === 'time' ? (item.targetMinutes || 0) : '',
+                pct,
+                `"${note}"`
+              ]);
+            });
+          });
+          const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `daily_todo_${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('CSVファイルを出力しました');
+        });
+
+        // JSONバックアップ
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `daily_todo_backup_${formatDateKey(new Date())}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('JSONバックアップを保存しました');
+        });
+
+        // JSON復元
+        document.getElementById('inputImportJSON').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed && typeof parsed === 'object' && parsed.days) {
+                state.data.days = parsed.days;
+                if (Array.isArray(parsed.template)) state.data.template = parsed.template;
+                saveToStorage();
+                renderAll();
+                showToast('JSONデータを読み込みました');
+              } else {
+                showToast('ファイル形式が正しくありません', 'error');
+              }
+            } catch {
+              showToast('JSONの読み込みに失敗しました', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // データ全消去
+        document.getElementById('btnClearSamples').addEventListener('click', () => {
+          state.data.days = {};
+          saveToStorage();
+          renderAll();
+          showToast('すべてのTodoデータを消去しました', 'info');
+        });
+      }
+
+      // 初期化
+      loadFromStorage();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
