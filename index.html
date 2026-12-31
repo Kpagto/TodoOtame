@@ -184,7 +184,8 @@
       font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      min-width: 118px;
+      min-width: 126px;
+      white-space: nowrap;
       text-align: center;
       margin: 0;
     }
@@ -350,6 +351,7 @@
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(6, 70px);
       gap: 6px;
     }
 
@@ -358,7 +360,7 @@
       background: var(--surface-sub);
       border-radius: 11px;
       padding: 6px;
-      min-height: 70px;
+      height: 70px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -447,6 +449,8 @@
       opacity: 0.85;
       white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 68%;
     }
 
     .cell-pct {
@@ -850,7 +854,7 @@
       background: var(--surface-sub);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 2px 6px;
+      padding: 2px 4px 2px 6px;
     }
 
     .time-input-group input {
@@ -864,10 +868,22 @@
       outline: none;
     }
 
-    .time-input-group span {
-      font-size: 12px;
-      color: var(--text-muted);
+    .unit-seg {
+      padding: 2px;
+      border-radius: 8px;
+    }
+
+    .unit-seg button {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .unit-preview {
+      font-size: 11px;
       font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .timer-btn {
@@ -943,6 +959,7 @@
     .target-wrap {
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
       font-size: 13px;
       font-weight: 600;
@@ -1177,6 +1194,233 @@
       gap: 8px;
     }
 
+    /* 繰り返し・予定日表示・曜日ピッカー・モーダル拡張 */
+    .pill.recur {
+      background: #f5f3ff;
+      color: #6d28d9;
+    }
+
+    .day-cell.level-scheduled {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      border-style: dashed;
+      color: #4338ca;
+    }
+
+    .level-scheduled .cell-bar-fill {
+      background: transparent;
+    }
+
+    .cell-pct.sched {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .dow-picker {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .dow-btn {
+      width: 34px;
+      height: 32px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .dow-btn.sat:not(.active) { color: var(--blue); }
+    .dow-btn.sun:not(.active) { color: var(--rose); }
+
+    .dow-btn.active {
+      background: var(--emerald);
+      border-color: var(--emerald-dark);
+      color: #ffffff;
+    }
+
+    .recur-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .recur-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .recur-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-sub);
+    }
+
+    .recur-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .recur-item-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .recur-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .recur-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .modal-wide {
+      width: min(100%, 440px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+    }
+
+    .modal-field {
+      margin-bottom: 12px;
+    }
+
+    .modal-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .modal-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-input {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .date-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .modal-date-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--emerald-light);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .date-chip button {
+      border: none;
+      background: transparent;
+      color: var(--emerald-dark);
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    .modal-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .modal-preview-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--surface-sub);
+    }
+
+    .modal-preview-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .modal-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-actions-stack .btn {
+      width: 100%;
+    }
+
     /* レスポンシブ (iPhone 15 393px等) */
     @media (max-width: 640px) {
       .header-inner {
@@ -1199,13 +1443,16 @@
       }
       .month-title {
         font-size: 18px;
-        min-width: 102px;
+        min-width: 108px;
       }
       .cal-grid, .weekdays {
         gap: 4px;
       }
+      .cal-grid {
+        grid-template-rows: repeat(6, 58px);
+      }
       .day-cell {
-        min-height: 58px;
+        height: 58px;
         padding: 4px;
         border-radius: 9px;
       }
@@ -1238,6 +1485,18 @@
       }
       .kpi-value {
         font-size: 20px;
+      }
+      .task-icon-actions {
+        gap: 1px;
+      }
+      .mini-icon-btn {
+        width: 28px;
+        height: 28px;
+      }
+      .dow-btn {
+        width: 32px;
+        height: 30px;
+        font-size: 11px;
       }
       .timer-btn {
         margin-left: 0;
@@ -1301,6 +1560,7 @@
             <span class="legend-item"><span class="swatch" style="background:#ecfccb;border-color:#bef264;"></span>40-69%</span>
             <span class="legend-item"><span class="swatch" style="background:#a7f3d0;border-color:#6ee7b7;"></span>70-99%</span>
             <span class="legend-item"><span class="swatch" style="background:#059669;border-color:#047857;"></span>100%</span>
+            <span class="legend-item"><span class="swatch" style="background:#eef2ff;border-color:#c7d2fe;border-style:dashed;"></span>予定</span>
           </div>
           <span>左右スワイプで前月・翌月へ移動</span>
         </div>
@@ -1334,6 +1594,7 @@
         <div class="day-actions">
           <div class="day-actions-left">
             <button type="button" class="btn" id="copy-prev-btn">前日からコピー</button>
+            <button type="button" class="btn" id="copy-from-date-btn">別の日からコピー</button>
             <button type="button" class="btn btn-emerald-soft" id="apply-tpl-day-btn">テンプレート適用</button>
           </div>
           <button type="button" class="btn btn-danger-soft" id="clear-day-btn">すべてクリア</button>
@@ -1352,16 +1613,23 @@
           <div class="add-row" style="justify-content: space-between;">
             <div class="target-wrap" id="new-task-target-wrap">
               <span>目標</span>
-              <input type="number" class="num-input" id="new-task-target" min="1" max="1440" inputmode="numeric" value="30">
-              <span>分</span>
-              <div class="chip-row">
-                <button type="button" class="chip-btn" data-preset="15">15</button>
-                <button type="button" class="chip-btn" data-preset="30">30</button>
-                <button type="button" class="chip-btn" data-preset="45">45</button>
-                <button type="button" class="chip-btn" data-preset="60">60</button>
+              <input type="number" class="num-input" id="new-task-target" min="1" max="1440" step="any" inputmode="numeric" value="30">
+              <div class="segmented unit-seg" role="group" aria-label="目標の単位">
+                <button type="button" id="new-unit-min-btn" class="active">分</button>
+                <button type="button" id="new-unit-hour-btn">時間</button>
               </div>
+              <span class="unit-preview hidden" id="new-task-target-preview"></span>
+              <div class="chip-row" id="new-task-presets"></div>
             </div>
             <button type="submit" class="btn btn-emerald" style="margin-left: auto;">＋ 追加</button>
+          </div>
+          <div class="recur-form-row">
+            <span style="font-size:13px;font-weight:600;color:var(--text-sub);">繰り返し</span>
+            <div class="segmented" role="group" aria-label="繰り返し設定">
+              <button type="button" id="new-recur-none-btn" class="active">この日のみ</button>
+              <button type="button" id="new-recur-weekly-btn">毎週</button>
+            </div>
+            <div class="dow-picker hidden" id="new-recur-dow-picker" aria-label="繰り返す曜日"></div>
           </div>
         </form>
 
@@ -1427,8 +1695,13 @@
           <div class="add-row" style="justify-content: space-between;">
             <div class="target-wrap" id="new-tpl-target-wrap">
               <span>目標</span>
-              <input type="number" class="num-input" id="new-tpl-target" min="1" max="1440" inputmode="numeric" value="30">
-              <span>分</span>
+              <input type="number" class="num-input" id="new-tpl-target" min="1" max="1440" step="any" inputmode="numeric" value="30">
+              <div class="segmented unit-seg" role="group" aria-label="テンプレート目標の単位">
+                <button type="button" id="tpl-unit-min-btn" class="active">分</button>
+                <button type="button" id="tpl-unit-hour-btn">時間</button>
+              </div>
+              <span class="unit-preview hidden" id="new-tpl-target-preview"></span>
+              <div class="chip-row" id="new-tpl-presets"></div>
             </div>
             <button type="submit" class="btn btn-emerald" style="margin-left: auto;">＋ テンプレート追加</button>
           </div>
@@ -1436,6 +1709,17 @@
         <div class="data-btn-grid" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
           <button type="button" class="btn btn-emerald-soft" id="apply-tpl-selected-stats-btn">選択日に適用</button>
           <button type="button" class="btn" id="apply-tpl-month-btn">表示月の空き日に一括展開</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-title">
+          <span>繰り返しタスク管理（毎週の曜日設定）</span>
+          <button type="button" class="btn btn-emerald-soft" id="open-new-recur-btn">＋ 繰り返し追加</button>
+        </div>
+        <div class="recur-list" id="recur-list"></div>
+        <div class="note-box" style="margin-top: 8px;">
+          進行率や実績時間は日付ごとに独立して記録されます。ルールを変更しても、すでに記録済みの過去の数値は変わりません。
         </div>
       </div>
 
@@ -1467,6 +1751,158 @@
       <div class="modal-actions">
         <button type="button" class="btn" id="confirm-cancel-btn">キャンセル</button>
         <button type="button" class="btn btn-danger-soft" id="confirm-ok-btn">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- タスク単体コピーモーダル -->
+  <div class="modal-backdrop hidden" id="copy-task-modal" role="dialog" aria-modal="true" aria-labelledby="copy-task-title">
+    <div class="modal modal-wide">
+      <h3 id="copy-task-title">タスクを別の日にコピー</h3>
+      <p id="copy-task-modal-desc" style="margin-bottom: 12px;"></p>
+
+      <div class="modal-field">
+        <div class="segmented" role="group" aria-label="コピー先の指定方法">
+          <button type="button" id="copy-mode-dates-btn" class="active">日付指定</button>
+          <button type="button" id="copy-mode-range-btn">期間＋曜日</button>
+        </div>
+      </div>
+
+      <div id="copy-mode-dates-panel">
+        <div class="modal-field">
+          <label class="modal-label" for="copy-task-date-input">コピー先の日付（複数追加可）</label>
+          <div class="modal-row">
+            <input type="date" class="date-input" id="copy-task-date-input">
+            <button type="button" class="btn" id="copy-task-add-date-btn">＋ 追加</button>
+          </div>
+          <div class="chip-row" style="margin-top: 8px;">
+            <button type="button" class="chip-btn" data-copy-quick="1">翌日</button>
+            <button type="button" class="chip-btn" data-copy-quick="2">2日後</button>
+            <button type="button" class="chip-btn" data-copy-quick="7">翌週同曜日</button>
+          </div>
+          <div class="modal-date-chips" id="copy-task-date-chips"></div>
+          <div class="modal-note">日付を追加せずに「コピーを実行」を押すと、入力欄の日付にコピーします。</div>
+        </div>
+      </div>
+
+      <div id="copy-mode-range-panel" class="hidden">
+        <div class="modal-field">
+          <label class="modal-label">コピー期間（最大366日）</label>
+          <div class="modal-row">
+            <input type="date" class="date-input" id="copy-range-start">
+            <span style="font-size:13px;font-weight:700;color:var(--text-sub);">〜</span>
+            <input type="date" class="date-input" id="copy-range-end">
+          </div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">対象の曜日</label>
+          <div class="dow-picker" id="copy-range-dow-picker"></div>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-check-row">
+          <input type="checkbox" id="copy-task-skip-dup" checked>
+          同じ日に同名タスクがあればスキップ
+        </label>
+        <div class="modal-note">※コピー先は未完了・0分から独立して記録されます。</div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="copy-task-cancel-btn">キャンセル</button>
+        <button type="button" class="btn btn-emerald" id="copy-task-submit-btn">コピーを実行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 別の日からコピーモーダル -->
+  <div class="modal-backdrop hidden" id="copy-day-modal" role="dialog" aria-modal="true" aria-labelledby="copy-day-title">
+    <div class="modal modal-wide">
+      <h3 id="copy-day-title">別の日からタスクをコピー</h3>
+      <p style="margin-bottom: 12px;">コピー元の日付を選び、選択日に取り込む項目にチェックを入れてください（進捗は0から開始）。</p>
+      <div class="modal-field">
+        <label class="modal-label" for="copy-day-source-input">コピー元の日付</label>
+        <div class="modal-row" style="justify-content: space-between;">
+          <input type="date" class="date-input" id="copy-day-source-input">
+          <div class="chip-row">
+            <button type="button" class="chip-btn" id="copy-day-select-all-btn">全選択</button>
+            <button type="button" class="chip-btn" id="copy-day-select-none-btn">全解除</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-field">
+        <div class="modal-preview-list" id="copy-day-preview-list"></div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-check-row">
+          <input type="checkbox" id="copy-day-skip-dup" checked>
+          選択日に同名タスクがあればスキップ
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="copy-day-cancel-btn">キャンセル</button>
+        <button type="button" class="btn btn-emerald" id="copy-day-submit-btn">選択日にコピー</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 繰り返し設定・編集モーダル -->
+  <div class="modal-backdrop hidden" id="recur-modal" role="dialog" aria-modal="true" aria-labelledby="recur-modal-title">
+    <div class="modal modal-wide">
+      <h3 id="recur-modal-title">繰り返し設定</h3>
+      <form id="recur-modal-form">
+        <div class="modal-field">
+          <label class="modal-label" for="recur-title-input">タスク名</label>
+          <input type="text" class="text-input" id="recur-title-input" style="width:100%;" maxlength="80" required>
+        </div>
+        <div class="modal-field">
+          <div class="segmented" role="group" aria-label="記録方式">
+            <button type="button" id="recur-type-time-btn" class="active">時間式</button>
+            <button type="button" id="recur-type-check-btn">チェック式</button>
+          </div>
+        </div>
+        <div class="modal-field" id="recur-target-wrap">
+          <label class="modal-label">目標</label>
+          <div class="target-wrap">
+            <input type="number" class="num-input" id="recur-target-input" min="1" max="1440" step="any" inputmode="numeric" value="30">
+            <div class="segmented unit-seg" role="group" aria-label="目標の単位">
+              <button type="button" id="recur-unit-min-btn" class="active">分</button>
+              <button type="button" id="recur-unit-hour-btn">時間</button>
+            </div>
+            <span class="unit-preview hidden" id="recur-target-preview"></span>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">繰り返す曜日</label>
+          <div class="dow-picker" id="recur-dow-picker"></div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">適用期間</label>
+          <div class="modal-row">
+            <input type="date" class="date-input" id="recur-start-input" required>
+            <span style="font-size:13px;font-weight:700;color:var(--text-sub);">〜</span>
+            <input type="date" class="date-input" id="recur-end-input" placeholder="無期限">
+          </div>
+          <div class="modal-note">終了日を空欄にすると無期限で繰り返します。進行率は各日で独立します。</div>
+        </div>
+        <div class="modal-note" id="recur-modal-note" style="margin-bottom: 14px;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="recur-cancel-btn">キャンセル</button>
+          <button type="submit" class="btn btn-emerald" id="recur-submit-btn">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 繰り返しタスク削除選択モーダル -->
+  <div class="modal-backdrop hidden" id="delete-recur-modal" role="dialog" aria-modal="true" aria-labelledby="delete-recur-title">
+    <div class="modal">
+      <h3 id="delete-recur-title">繰り返しタスクの削除</h3>
+      <p id="delete-recur-msg"></p>
+      <div class="modal-actions-stack">
+        <button type="button" class="btn btn-danger-soft" id="delete-recur-only-btn">この日だけ削除</button>
+        <button type="button" class="btn btn-danger-soft" id="delete-recur-future-btn">この日以降の繰り返しを停止</button>
+        <button type="button" class="btn" id="delete-recur-cancel-btn">キャンセル</button>
       </div>
     </div>
   </div>
@@ -1516,6 +1952,8 @@
           tasksByDate: {},
           memosByDate: {},
           templates: [],
+          recurrenceRules: [],
+          skippedRecurrences: {}, // dateKey -> [ruleId, ...]
           activeTimers: {} // taskId -> { dateKey, startedAt }
         };
       }
@@ -1530,6 +1968,8 @@
             tasksByDate: parsed.tasksByDate && typeof parsed.tasksByDate === "object" ? parsed.tasksByDate : {},
             memosByDate: parsed.memosByDate && typeof parsed.memosByDate === "object" ? parsed.memosByDate : {},
             templates: Array.isArray(parsed.templates) ? parsed.templates : [],
+            recurrenceRules: Array.isArray(parsed.recurrenceRules) ? parsed.recurrenceRules : [],
+            skippedRecurrences: parsed.skippedRecurrences && typeof parsed.skippedRecurrences === "object" ? parsed.skippedRecurrences : {},
             activeTimers: parsed.activeTimers && typeof parsed.activeTimers === "object" ? parsed.activeTimers : {}
           };
         } catch (_) {
@@ -1554,10 +1994,223 @@
       let selectedDateKey = getTodayKey();
       let activeTab = "main";
       let newTaskType = "time";
+      let newTaskUnit = "min";
       let newTplType = "time";
+      let newTplUnit = "min";
       let editingTaskId = null;
+      let editingTaskUnit = "min";
+      const actualInputUnitByTask = {}; // taskId -> "min" | "hour"
       let timerInterval = null;
       let confirmCallback = null;
+      let newTaskRecurMode = "none"; // "none" | "weekly"
+      let newTaskRecurDays = [];
+      let copyTaskState = { task: null, mode: "dates", queuedDates: [], rangeDays: [] };
+      let recurModalState = { mode: "new", ruleId: null, sourceTaskId: null, type: "time", unit: "min", days: [] };
+      let deleteRecurState = { taskId: null, ruleId: null, dateKey: null };
+
+      function addDaysToKey(dateKey, deltaDays) {
+        const d = parseDateKey(dateKey);
+        d.setDate(d.getDate() + deltaDays);
+        return formatDateKey(d);
+      }
+
+      function formatDateWithDow(dateKey) {
+        const d = parseDateKey(dateKey);
+        return `${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS_SUN[d.getDay()]}）`;
+      }
+
+      function getOrderedWeekdays() {
+        return state.weekStart === "mon" ? [1, 2, 3, 4, 5, 6, 0] : [0, 1, 2, 3, 4, 5, 6];
+      }
+
+      function formatWeekdaysLabel(weekdays) {
+        if (!Array.isArray(weekdays) || weekdays.length === 0) return "";
+        if (weekdays.length === 7) return "毎日";
+        const sorted = getOrderedWeekdays().filter((d) => weekdays.includes(d));
+        if (sorted.length === 5 && [1, 2, 3, 4, 5].every((d) => sorted.includes(d))) return "平日";
+        return sorted.map((d) => WEEKDAYS_SUN[d]).join("・");
+      }
+
+      function formatRecurrenceBadge(weekdays) {
+        const label = formatWeekdaysLabel(weekdays);
+        if (label === "毎日" || label === "平日") return `↻ ${label}`;
+        return `↻ 毎週 ${label}`;
+      }
+
+      function findRule(ruleId) {
+        return state.recurrenceRules.find((r) => r.id === ruleId) || null;
+      }
+
+      function ruleAppliesToDate(rule, dateKey) {
+        if (!rule || !Array.isArray(rule.weekdays) || rule.weekdays.length === 0) return false;
+        if (rule.startDate && dateKey < rule.startDate) return false;
+        if (rule.endDate && dateKey > rule.endDate) return false;
+        const skipped = state.skippedRecurrences[dateKey] || [];
+        if (skipped.includes(rule.id)) return false;
+        const dow = parseDateKey(dateKey).getDay();
+        return rule.weekdays.includes(dow);
+      }
+
+      function getEffectiveTasks(dateKey) {
+        const concrete = state.tasksByDate[dateKey] || [];
+        const concreteRuleIds = new Set(concrete.filter((t) => t.recurrenceId).map((t) => t.recurrenceId));
+        const virtuals = [];
+        for (const rule of state.recurrenceRules) {
+          if (concreteRuleIds.has(rule.id)) continue;
+          if (!ruleAppliesToDate(rule, dateKey)) continue;
+          virtuals.push(
+            rule.type === "time"
+              ? {
+                  id: `rec_${rule.id}_${dateKey}`,
+                  title: rule.title,
+                  type: "time",
+                  targetMin: Number(rule.targetMin) || 30,
+                  targetUnit: rule.targetUnit === "hour" ? "hour" : "min",
+                  actualMin: 0,
+                  recurrenceId: rule.id,
+                  isVirtual: true
+                }
+              : {
+                  id: `rec_${rule.id}_${dateKey}`,
+                  title: rule.title,
+                  type: "check",
+                  done: false,
+                  recurrenceId: rule.id,
+                  isVirtual: true
+                }
+          );
+        }
+        return concrete.concat(virtuals);
+      }
+
+      function ensureMaterialized(dateKey, taskId) {
+        if (!state.tasksByDate[dateKey]) state.tasksByDate[dateKey] = [];
+        const existing = state.tasksByDate[dateKey].find((t) => t.id === taskId);
+        if (existing) return existing;
+
+        const virtual = getEffectiveTasks(dateKey).find((t) => t.id === taskId && t.isVirtual);
+        if (!virtual) return null;
+
+        const concrete = virtual.type === "time"
+          ? {
+              id: uid(),
+              title: virtual.title,
+              type: "time",
+              targetMin: Number(virtual.targetMin) || 30,
+              targetUnit: virtual.targetUnit === "hour" ? "hour" : "min",
+              actualMin: 0,
+              recurrenceId: virtual.recurrenceId
+            }
+          : {
+              id: uid(),
+              title: virtual.title,
+              type: "check",
+              done: false,
+              recurrenceId: virtual.recurrenceId
+            };
+        if (actualInputUnitByTask[taskId]) {
+          actualInputUnitByTask[concrete.id] = actualInputUnitByTask[taskId];
+          delete actualInputUnitByTask[taskId];
+        }
+        state.tasksByDate[dateKey].push(concrete);
+        return concrete;
+      }
+
+      function markRuleSkippedOnDate(dateKey, ruleId) {
+        if (!state.skippedRecurrences[dateKey]) state.skippedRecurrences[dateKey] = [];
+        if (!state.skippedRecurrences[dateKey].includes(ruleId)) {
+          state.skippedRecurrences[dateKey].push(ruleId);
+        }
+      }
+
+      function renderDowPicker(containerId, selectedDays, onToggle) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const order = getOrderedWeekdays();
+        container.innerHTML = order.map((dow) => {
+          const cls = ["dow-btn"];
+          if (dow === 6) cls.push("sat");
+          if (dow === 0) cls.push("sun");
+          if (selectedDays.includes(dow)) cls.push("active");
+          return `<button type="button" class="${cls.join(" ")}" data-dow="${dow}">${WEEKDAYS_SUN[dow]}</button>`;
+        }).join("");
+        container.querySelectorAll(".dow-btn").forEach((btn) => {
+          btn.addEventListener("click", () => onToggle(Number(btn.dataset.dow)));
+        });
+      }
+
+      function createIndependentCopy(task) {
+        return task.type === "time"
+          ? {
+              id: uid(),
+              title: task.title,
+              type: "time",
+              targetMin: Number(task.targetMin) || 30,
+              targetUnit: task.targetUnit === "hour" ? "hour" : "min",
+              actualMin: 0
+            }
+          : {
+              id: uid(),
+              title: task.title,
+              type: "check",
+              done: false
+            };
+      }
+
+      function formatMinutesCompact(totalMin) {
+        const m = Math.max(0, Math.round(Number(totalMin) || 0));
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        if (h === 0) return `${rem}分`;
+        if (rem === 0) return `${h}時間`;
+        return `${h}時間${rem}分`;
+      }
+
+      function formatRangeLabel(actualMin, targetMin, preferHour = false) {
+        const a = Math.max(0, Math.round(Number(actualMin) || 0));
+        const t = Math.max(0, Math.round(Number(targetMin) || 0));
+        if (!preferHour && a < 60 && t < 60) {
+          return `${a} / ${t}分`;
+        }
+        return `${formatMinutesCompact(a)} / ${formatMinutesCompact(t)}`;
+      }
+
+      function formatCalendarMin(totalMin) {
+        const m = Math.max(0, Math.round(Number(totalMin) || 0));
+        if (m === 0) return "";
+        if (m < 60) return `${m}分`;
+        if (m % 60 === 0) return `${m / 60}h`;
+        return `${Math.round((m / 60) * 10) / 10}h`;
+      }
+
+      function formatHoursValue(totalMin) {
+        const m = Math.max(0, Number(totalMin) || 0);
+        return String(Math.round((m / 60) * 100) / 100);
+      }
+
+      function toMinutesFromInput(rawVal, unit, allowZero = false) {
+        const num = Number(rawVal);
+        const minVal = allowZero ? 0 : 1;
+        if (!Number.isFinite(num)) return allowZero ? 0 : 30;
+        const mins = unit === "hour" ? Math.round(num * 60) : Math.round(num);
+        return Math.max(minVal, Math.min(1440, mins));
+      }
+
+      function getUnitPreviewText(rawVal, unit) {
+        if (unit !== "hour") return "";
+        const num = Number(rawVal);
+        if (!Number.isFinite(num) || num <= 0) return "";
+        const mins = Math.max(1, Math.min(1440, Math.round(num * 60)));
+        if (mins > 60 && mins % 60 !== 0) {
+          return `= ${formatMinutesCompact(mins)}（${mins}分）`;
+        }
+        return `= ${mins}分`;
+      }
+
+      function getActualInputUnit(task) {
+        if (actualInputUnitByTask[task.id]) return actualInputUnitByTask[task.id];
+        return task.targetUnit === "hour" ? "hour" : "min";
+      }
 
       // 達成率計算
       function getTaskPct(task) {
@@ -1570,7 +2223,7 @@
       }
 
       function getDaySummary(dateKey) {
-        const tasks = state.tasksByDate[dateKey] || [];
+        const tasks = getEffectiveTasks(dateKey);
         if (tasks.length === 0) {
           return {
             count: 0,
@@ -1685,6 +2338,7 @@
         if (tab === "stats") {
           renderStats();
           renderTemplates();
+          renderRecurrences();
         } else {
           renderCalendar();
           renderSelectedDay();
@@ -1733,6 +2387,8 @@
         document.getElementById("week-mon-btn").classList.toggle("active", start === "mon");
         document.getElementById("week-sun-btn").classList.toggle("active", start === "sun");
         renderCalendar();
+        renderAddFormDowPicker();
+        if (activeTab === "stats") renderRecurrences();
       }
 
       document.getElementById("week-mon-btn").addEventListener("click", () => setWeekStart("mon"));
@@ -1825,20 +2481,21 @@
           const dateKey = formatDateKey(dateObj);
           const dow = dateObj.getDay();
           const summary = getDaySummary(dateKey);
-          const levelCls = getLevelClass(summary.pct);
+          const isFutureScheduled = summary.count > 0 && dateKey > todayKey && summary.doneCount === 0 && summary.actualMin === 0;
+          const levelCls = isFutureScheduled ? "level-scheduled" : getLevelClass(summary.pct);
           const classes = ["day-cell", levelCls];
           if (dateKey === selectedDateKey) classes.push("is-selected");
           if (dateKey === todayKey) classes.push("is-today");
           if (dow === 6) classes.push("is-sat");
           if (dow === 0) classes.push("is-sun");
 
-          const minText = summary.actualMin > 0 ? `${summary.actualMin}分` : "";
-          const pctText = summary.pct === null ? "-" : `${summary.pct}%`;
-          const pctCls = summary.pct === null ? "cell-pct dash" : "cell-pct";
-          const barWidth = summary.pct === null ? 0 : Math.min(100, summary.pct);
+          const minText = formatCalendarMin(summary.actualMin);
+          const pctText = isFutureScheduled ? "予定" : (summary.pct === null ? "-" : `${summary.pct}%`);
+          const pctCls = isFutureScheduled ? "cell-pct sched" : (summary.pct === null ? "cell-pct dash" : "cell-pct");
+          const barWidth = isFutureScheduled || summary.pct === null ? 0 : Math.min(100, summary.pct);
 
           cells.push(`
-            <button type="button" class="${classes.join(" ")}" data-date="${dateKey}" aria-label="${viewMonth + 1}月${day}日 ${summary.pct === null ? "未登録" : summary.pct + "%"}">
+            <button type="button" class="${classes.join(" ")}" data-date="${dateKey}" aria-label="${viewMonth + 1}月${day}日 ${isFutureScheduled ? "予定あり" : (summary.pct === null ? "未登録" : summary.pct + "%")}">
               <div class="cell-top">
                 <span class="cell-num">${day}</span>
                 <span class="cell-min">${minText}</span>
@@ -1849,6 +2506,12 @@
               </div>
             </button>
           `);
+        }
+
+        // 月によって週数が変わっても高さがブレないよう、常に6週分（42マス）で固定する
+        const trailingEmpty = 42 - (leadingEmpty + daysInMonth);
+        for (let i = 0; i < trailingEmpty; i++) {
+          cells.push(`<div class="day-cell empty" aria-hidden="true"></div>`);
         }
 
         const grid = document.getElementById("cal-grid");
@@ -1878,7 +2541,7 @@
 
         const summary = getDaySummary(selectedDateKey);
         document.getElementById("selected-count-stat").textContent = `完了: ${summary.doneCount}/${summary.count}項目`;
-        document.getElementById("selected-time-stat").textContent = `時間: ${summary.actualMin} / ${summary.targetMin}分`;
+        document.getElementById("selected-time-stat").textContent = `時間: ${formatRangeLabel(summary.actualMin, summary.targetMin)}`;
 
         const ring = document.getElementById("ring-progress");
         const ringPctText = document.getElementById("ring-pct-text");
@@ -1897,7 +2560,7 @@
 
         document.getElementById("daily-memo").value = state.memosByDate[selectedDateKey] || "";
 
-        const tasks = state.tasksByDate[selectedDateKey] || [];
+        const tasks = getEffectiveTasks(selectedDateKey);
         const listEl = document.getElementById("task-list");
 
         if (tasks.length === 0) {
@@ -1916,8 +2579,33 @@
           const isDone = pct >= 100;
           const isEditing = editingTaskId === task.id;
           const runningTimer = state.activeTimers[task.id];
+          const rule = task.recurrenceId ? findRule(task.recurrenceId) : null;
+          const recurBadgeHtml = rule
+            ? `<span class="pill recur">${formatRecurrenceBadge(rule.weekdays)}</span>`
+            : "";
+          const actionBtnsHtml = `
+            <div class="task-icon-actions">
+              <button type="button" class="mini-icon-btn" data-action="copy-task" aria-label="別の日にコピー" title="別の日にコピー">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button type="button" class="mini-icon-btn" data-action="recur-task" aria-label="繰り返し設定" title="繰り返し設定">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </button>
+              <button type="button" class="mini-icon-btn" data-action="edit" aria-label="編集" title="編集">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button type="button" class="mini-icon-btn danger" data-action="delete" aria-label="削除" title="削除">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              </button>
+            </div>
+          `;
 
           if (isEditing) {
+            const editIsHour = editingTaskUnit === "hour";
+            const editVal = editIsHour
+              ? formatHoursValue(Number(task.targetMin) || 60)
+              : String(Number(task.targetMin) || 30);
+            const editPreview = getUnitPreviewText(editVal, editingTaskUnit);
             return `
               <div class="task-item" data-id="${escapeHtml(task.id)}">
                 <form class="edit-form" data-action="save-edit">
@@ -1925,12 +2613,17 @@
                   ${task.type === "time" ? `
                     <span class="target-wrap">
                       <span>目標</span>
-                      <input type="number" class="num-input" name="targetMin" min="1" max="1440" inputmode="numeric" value="${Number(task.targetMin) || 30}" required>
-                      <span>分</span>
+                      <input type="number" class="num-input" name="targetValue" min="${editIsHour ? "0.05" : "1"}" max="${editIsHour ? "24" : "1440"}" step="any" inputmode="${editIsHour ? "decimal" : "numeric"}" value="${editVal}" required>
+                      <div class="segmented unit-seg" role="group" aria-label="目標の単位">
+                        <button type="button" data-action="edit-unit" data-unit="min" class="${editIsHour ? "" : "active"}">分</button>
+                        <button type="button" data-action="edit-unit" data-unit="hour" class="${editIsHour ? "active" : ""}">時間</button>
+                      </div>
+                      <span class="unit-preview ${editPreview ? "" : "hidden"}" data-role="edit-preview">${editPreview}</span>
                     </span>
                   ` : ""}
                   <button type="submit" class="btn btn-emerald">保存</button>
                   <button type="button" class="btn" data-action="cancel-edit">取消</button>
+                  ${task.recurrenceId ? `<div class="modal-note" style="width:100%;">※ここでの変更はこの日のみ反映されます（以降の繰り返し変更は「↻」または集計・設定タブから）</div>` : ""}
                 </form>
               </div>
             `;
@@ -1946,18 +2639,12 @@
                   <div class="task-main">
                     <div class="task-title-row">
                       <div class="task-title">${escapeHtml(task.title)}</div>
-                      <div class="task-icon-actions">
-                        <button type="button" class="mini-icon-btn" data-action="edit" aria-label="編集">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                        </button>
-                        <button type="button" class="mini-icon-btn danger" data-action="delete" aria-label="削除">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
-                        </button>
-                      </div>
+                      ${actionBtnsHtml}
                     </div>
                     <div class="task-meta">
                       <span class="pill">チェック式</span>
                       <span class="pill ${isDone ? "pct-full" : ""}">${pct}%</span>
+                      ${recurBadgeHtml}
                     </div>
                   </div>
                 </div>
@@ -1967,6 +2654,20 @@
 
           const actual = Math.max(0, Number(task.actualMin) || 0);
           const target = Math.max(1, Number(task.targetMin) || 1);
+          const isHourTarget = task.targetUnit === "hour" || target >= 60;
+          const actualUnit = getActualInputUnit(task);
+          const actualInputVal = actualUnit === "hour" ? formatHoursValue(actual) : String(actual);
+          const quickButtonsHtml = isHourTarget
+            ? `
+                    <button type="button" class="quick-btn" data-action="add-min" data-min="5">+5分</button>
+                    <button type="button" class="quick-btn" data-action="add-min" data-min="15">+15分</button>
+                    <button type="button" class="quick-btn" data-action="add-min" data-min="30">+30分</button>
+                    <button type="button" class="quick-btn" data-action="add-min" data-min="60">+1時間</button>`
+            : `
+                    <button type="button" class="quick-btn" data-action="add-min" data-min="5">+5</button>
+                    <button type="button" class="quick-btn" data-action="add-min" data-min="10">+10</button>
+                    <button type="button" class="quick-btn" data-action="add-min" data-min="15">+15</button>
+                    <button type="button" class="quick-btn" data-action="add-min" data-min="30">+30</button>`;
           const timerLabel = runningTimer ? formatTimer(Date.now() - runningTimer.startedAt) : "タイマー";
 
           return `
@@ -1978,30 +2679,23 @@
                 <div class="task-main">
                   <div class="task-title-row">
                     <div class="task-title">${escapeHtml(task.title)}</div>
-                    <div class="task-icon-actions">
-                      <button type="button" class="mini-icon-btn" data-action="edit" aria-label="編集">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                      </button>
-                      <button type="button" class="mini-icon-btn danger" data-action="delete" aria-label="削除">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
-                      </button>
-                    </div>
+                    ${actionBtnsHtml}
                   </div>
                   <div class="task-meta">
-                    <span class="pill time">${actual} / ${target}分</span>
+                    <span class="pill time">${formatRangeLabel(actual, target, task.targetUnit === "hour")}</span>
                     <span class="pill ${isDone ? "pct-full" : ""}">${pct}%</span>
+                    ${recurBadgeHtml}
                   </div>
                   <div class="task-progress-track">
                     <div class="task-progress-fill ${isDone ? "full" : ""}" style="width:${Math.min(100, pct)}%;"></div>
                   </div>
-                  <div class="time-controls">
-                    <button type="button" class="quick-btn" data-action="add-min" data-min="5">+5</button>
-                    <button type="button" class="quick-btn" data-action="add-min" data-min="10">+10</button>
-                    <button type="button" class="quick-btn" data-action="add-min" data-min="15">+15</button>
-                    <button type="button" class="quick-btn" data-action="add-min" data-min="30">+30</button>
+                  <div class="time-controls">${quickButtonsHtml}
                     <div class="time-input-group">
-                      <input type="number" min="0" max="1440" inputmode="numeric" value="${actual}" data-action="set-min" aria-label="実施分">
-                      <span>分</span>
+                      <input type="number" min="0" max="${actualUnit === "hour" ? "24" : "1440"}" step="any" inputmode="${actualUnit === "hour" ? "decimal" : "numeric"}" value="${actualInputVal}" data-action="set-actual" aria-label="実施時間">
+                      <div class="segmented unit-seg" role="group" aria-label="入力単位">
+                        <button type="button" data-action="actual-unit" data-unit="min" class="${actualUnit === "hour" ? "" : "active"}">分</button>
+                        <button type="button" data-action="actual-unit" data-unit="hour" class="${actualUnit === "hour" ? "active" : ""}">時間</button>
+                      </div>
                     </div>
                     <button type="button" class="timer-btn ${runningTimer ? "running" : ""}" data-action="toggle-timer">
                       <span>${runningTimer ? "■" : "▶"}</span>
@@ -2022,10 +2716,10 @@
         const listEl = document.getElementById("task-list");
         listEl.querySelectorAll(".task-item").forEach((row) => {
           const id = row.dataset.id;
-          const getTaskList = () => state.tasksByDate[selectedDateKey] || [];
+          const getEffectiveList = () => getEffectiveTasks(selectedDateKey);
 
           row.querySelector('[data-action="toggle-check"]')?.addEventListener("click", () => {
-            const t = getTaskList().find((x) => x.id === id);
+            const t = ensureMaterialized(selectedDateKey, id);
             if (!t) return;
             t.done = !t.done;
             saveState();
@@ -2034,13 +2728,9 @@
           });
 
           row.querySelector('[data-action="complete-time"]')?.addEventListener("click", () => {
-            const t = getTaskList().find((x) => x.id === id);
+            const t = ensureMaterialized(selectedDateKey, id);
             if (!t) return;
-            if (getTaskPct(t) >= 100) {
-              t.actualMin = 0;
-            } else {
-              t.actualMin = Math.max(1, Number(t.targetMin) || 1);
-            }
+            t.actualMin = getTaskPct(t) >= 100 ? 0 : Math.max(1, Number(t.targetMin) || 1);
             saveState();
             renderCalendar();
             renderSelectedDay();
@@ -2048,7 +2738,7 @@
 
           row.querySelectorAll('[data-action="add-min"]').forEach((btn) => {
             btn.addEventListener("click", () => {
-              const t = getTaskList().find((x) => x.id === id);
+              const t = ensureMaterialized(selectedDateKey, id);
               if (!t) return;
               const delta = Number(btn.dataset.min) || 0;
               t.actualMin = Math.max(0, Math.min(1440, (Number(t.actualMin) || 0) + delta));
@@ -2058,22 +2748,53 @@
             });
           });
 
-          row.querySelector('[data-action="set-min"]')?.addEventListener("change", (e) => {
-            const t = getTaskList().find((x) => x.id === id);
+          row.querySelector('[data-action="set-actual"]')?.addEventListener("change", (e) => {
+            const t = ensureMaterialized(selectedDateKey, id);
             if (!t) return;
-            const val = Math.max(0, Math.min(1440, Math.round(Number(e.target.value) || 0)));
-            t.actualMin = val;
+            const unit = getActualInputUnit(t);
+            t.actualMin = toMinutesFromInput(e.target.value, unit, true);
             saveState();
             renderCalendar();
             renderSelectedDay();
           });
 
+          row.querySelectorAll('[data-action="actual-unit"]').forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const t = getEffectiveList().find((x) => x.id === id);
+              if (!t) return;
+              const nextUnit = btn.dataset.unit === "hour" ? "hour" : "min";
+              if (getActualInputUnit(t) === nextUnit) return;
+              actualInputUnitByTask[id] = nextUnit;
+              renderSelectedDay();
+            });
+          });
+
           row.querySelector('[data-action="toggle-timer"]')?.addEventListener("click", () => {
-            toggleTimer(selectedDateKey, id);
+            const t = ensureMaterialized(selectedDateKey, id);
+            if (!t) return;
+            toggleTimer(selectedDateKey, t.id);
+          });
+
+          row.querySelector('[data-action="copy-task"]')?.addEventListener("click", () => {
+            const t = getEffectiveList().find((x) => x.id === id);
+            if (!t) return;
+            openCopyTaskModal(t);
+          });
+
+          row.querySelector('[data-action="recur-task"]')?.addEventListener("click", () => {
+            const t = getEffectiveList().find((x) => x.id === id);
+            if (!t) return;
+            if (t.recurrenceId && findRule(t.recurrenceId)) {
+              openRecurModal("edit-rule", t.recurrenceId, null);
+            } else {
+              openRecurModal("from-task", null, t);
+            }
           });
 
           row.querySelector('[data-action="edit"]')?.addEventListener("click", () => {
+            const t = getEffectiveList().find((x) => x.id === id);
             editingTaskId = id;
+            editingTaskUnit = t && t.targetUnit === "hour" ? "hour" : "min";
             renderSelectedDay();
           });
 
@@ -2082,15 +2803,54 @@
             renderSelectedDay();
           });
 
+          const editInput = row.querySelector('input[name="targetValue"]');
+          const editPreview = row.querySelector('[data-role="edit-preview"]');
+          const syncEditPreview = () => {
+            if (!editInput || !editPreview) return;
+            const txt = getUnitPreviewText(editInput.value, editingTaskUnit);
+            editPreview.textContent = txt;
+            editPreview.classList.toggle("hidden", !txt);
+          };
+          editInput?.addEventListener("input", syncEditPreview);
+
+          row.querySelectorAll('[data-action="edit-unit"]').forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const nextUnit = btn.dataset.unit === "hour" ? "hour" : "min";
+              if (nextUnit === editingTaskUnit || !editInput) return;
+              const curNum = Number(editInput.value);
+              const curValid = Number.isFinite(curNum) && curNum > 0;
+              if (nextUnit === "hour") {
+                const mins = curValid ? Math.max(1, Math.min(1440, Math.round(curNum))) : 60;
+                editInput.value = formatHoursValue(mins);
+                editInput.min = "0.05";
+                editInput.max = "24";
+                editInput.inputMode = "decimal";
+              } else {
+                const mins = curValid ? Math.max(1, Math.min(1440, Math.round(curNum * 60))) : 30;
+                editInput.value = String(mins);
+                editInput.min = "1";
+                editInput.max = "1440";
+                editInput.inputMode = "numeric";
+              }
+              editingTaskUnit = nextUnit;
+              row.querySelectorAll('[data-action="edit-unit"]').forEach((b) => {
+                b.classList.toggle("active", b.dataset.unit === nextUnit);
+              });
+              syncEditPreview();
+            });
+          });
+
           row.querySelector('[data-action="save-edit"]')?.addEventListener("submit", (e) => {
             e.preventDefault();
-            const t = getTaskList().find((x) => x.id === id);
-            if (!t) return;
             const title = e.target.title.value.trim();
             if (!title) return;
+            const t = ensureMaterialized(selectedDateKey, id);
+            if (!t) return;
             t.title = title;
-            if (t.type === "time" && e.target.targetMin) {
-              t.targetMin = Math.max(1, Math.min(1440, Math.round(Number(e.target.targetMin.value) || 30)));
+            if (t.type === "time" && e.target.targetValue) {
+              t.targetMin = toMinutesFromInput(e.target.targetValue.value, editingTaskUnit, false);
+              t.targetUnit = editingTaskUnit;
+              actualInputUnitByTask[t.id] = editingTaskUnit;
             }
             editingTaskId = null;
             saveState();
@@ -2100,10 +2860,18 @@
           });
 
           row.querySelector('[data-action="delete"]')?.addEventListener("click", () => {
+            const t = getEffectiveList().find((x) => x.id === id);
+            if (!t) return;
+            const rule = t.recurrenceId ? findRule(t.recurrenceId) : null;
+            if (rule && (!rule.endDate || selectedDateKey <= rule.endDate)) {
+              openDeleteRecurModal(t, rule, selectedDateKey);
+              return;
+            }
             delete state.activeTimers[id];
-            state.tasksByDate[selectedDateKey] = getTaskList().filter((x) => x.id !== id);
-            if (state.tasksByDate[selectedDateKey].length === 0) {
-              delete state.tasksByDate[selectedDateKey];
+            delete actualInputUnitByTask[id];
+            if (state.tasksByDate[selectedDateKey]) {
+              state.tasksByDate[selectedDateKey] = state.tasksByDate[selectedDateKey].filter((x) => x.id !== id);
+              if (state.tasksByDate[selectedDateKey].length === 0) delete state.tasksByDate[selectedDateKey];
             }
             saveState();
             renderCalendar();
@@ -2171,11 +2939,86 @@
       document.getElementById("type-time-btn").addEventListener("click", () => setNewTaskType("time"));
       document.getElementById("type-check-btn").addEventListener("click", () => setNewTaskType("check"));
 
-      document.querySelectorAll("[data-preset]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.getElementById("new-task-target").value = btn.dataset.preset;
+      const TASK_PRESETS_MIN = [15, 30, 45, 60];
+      const TASK_PRESETS_HOUR = [0.5, 1, 1.5, 2, 3];
+
+      function updateTargetPreview(inputId, previewId, unit) {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        if (!input || !preview) return;
+        const txt = getUnitPreviewText(input.value, unit);
+        preview.textContent = txt;
+        preview.classList.toggle("hidden", !txt);
+      }
+
+      function renderPresets(containerId, inputId, previewId, unit) {
+        const container = document.getElementById(containerId);
+        const values = unit === "hour" ? TASK_PRESETS_HOUR : TASK_PRESETS_MIN;
+        container.innerHTML = values.map((v) =>
+          `<button type="button" class="chip-btn" data-val="${v}">${v}${unit === "hour" ? "h" : ""}</button>`
+        ).join("");
+        container.querySelectorAll(".chip-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById(inputId).value = btn.dataset.val;
+            updateTargetPreview(inputId, previewId, unit);
+          });
         });
+      }
+
+      function setNewTaskUnit(nextUnit, convertValue = true) {
+        const input = document.getElementById("new-task-target");
+        const prevUnit = newTaskUnit;
+        newTaskUnit = nextUnit === "hour" ? "hour" : "min";
+        if (convertValue && prevUnit !== newTaskUnit) {
+          const curNum = Number(input.value);
+          const curValid = Number.isFinite(curNum) && curNum > 0;
+          if (newTaskUnit === "hour") {
+            input.value = curValid ? formatHoursValue(Math.max(1, Math.min(1440, Math.round(curNum)))) : "1";
+          } else {
+            input.value = curValid ? String(Math.max(1, Math.min(1440, Math.round(curNum * 60)))) : "30";
+          }
+        }
+        input.min = newTaskUnit === "hour" ? "0.05" : "1";
+        input.max = newTaskUnit === "hour" ? "24" : "1440";
+        input.inputMode = newTaskUnit === "hour" ? "decimal" : "numeric";
+        document.getElementById("new-unit-min-btn").classList.toggle("active", newTaskUnit === "min");
+        document.getElementById("new-unit-hour-btn").classList.toggle("active", newTaskUnit === "hour");
+        renderPresets("new-task-presets", "new-task-target", "new-task-target-preview", newTaskUnit);
+        updateTargetPreview("new-task-target", "new-task-target-preview", newTaskUnit);
+      }
+
+      document.getElementById("new-unit-min-btn").addEventListener("click", () => setNewTaskUnit("min", true));
+      document.getElementById("new-unit-hour-btn").addEventListener("click", () => setNewTaskUnit("hour", true));
+      document.getElementById("new-task-target").addEventListener("input", () => {
+        updateTargetPreview("new-task-target", "new-task-target-preview", newTaskUnit);
       });
+      setNewTaskUnit("min", false);
+
+      function renderAddFormDowPicker() {
+        renderDowPicker("new-recur-dow-picker", newTaskRecurDays, (dow) => {
+          if (newTaskRecurDays.includes(dow)) {
+            newTaskRecurDays = newTaskRecurDays.filter((d) => d !== dow);
+          } else {
+            newTaskRecurDays = [...newTaskRecurDays, dow].sort((a, b) => a - b);
+          }
+          renderAddFormDowPicker();
+        });
+      }
+
+      function setNewTaskRecurMode(mode) {
+        newTaskRecurMode = mode === "weekly" ? "weekly" : "none";
+        document.getElementById("new-recur-none-btn").classList.toggle("active", newTaskRecurMode === "none");
+        document.getElementById("new-recur-weekly-btn").classList.toggle("active", newTaskRecurMode === "weekly");
+        document.getElementById("new-recur-dow-picker").classList.toggle("hidden", newTaskRecurMode !== "weekly");
+        if (newTaskRecurMode === "weekly" && newTaskRecurDays.length === 0) {
+          newTaskRecurDays = [parseDateKey(selectedDateKey).getDay()];
+        }
+        renderAddFormDowPicker();
+      }
+
+      document.getElementById("new-recur-none-btn").addEventListener("click", () => setNewTaskRecurMode("none"));
+      document.getElementById("new-recur-weekly-btn").addEventListener("click", () => setNewTaskRecurMode("weekly"));
+      renderAddFormDowPicker();
 
       document.getElementById("add-task-form").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -2186,12 +3029,48 @@
           titleInput.focus();
           return;
         }
+        if (newTaskRecurMode === "weekly") {
+          if (newTaskRecurDays.length === 0) {
+            showToast("繰り返す曜日を1つ以上選んでください");
+            return;
+          }
+          const rule = newTaskType === "time"
+            ? {
+                id: `rule_${uid()}`,
+                title,
+                type: "time",
+                targetMin: toMinutesFromInput(document.getElementById("new-task-target").value, newTaskUnit, false),
+                targetUnit: newTaskUnit,
+                weekdays: [...newTaskRecurDays].sort((a, b) => a - b),
+                startDate: selectedDateKey,
+                endDate: null
+              }
+            : {
+                id: `rule_${uid()}`,
+                title,
+                type: "check",
+                weekdays: [...newTaskRecurDays].sort((a, b) => a - b),
+                startDate: selectedDateKey,
+                endDate: null
+              };
+          state.recurrenceRules.push(rule);
+          titleInput.value = "";
+          const includesToday = rule.weekdays.includes(parseDateKey(selectedDateKey).getDay());
+          saveState();
+          renderCalendar();
+          renderSelectedDay();
+          if (activeTab === "stats") renderRecurrences();
+          showToast(includesToday ? `繰り返し（${formatWeekdaysLabel(rule.weekdays)}）を追加しました` : `繰り返しを追加しました（次の${formatWeekdaysLabel(rule.weekdays)}から表示）`);
+          return;
+        }
+
         const task = newTaskType === "time"
           ? {
               id: uid(),
               title,
               type: "time",
-              targetMin: Math.max(1, Math.min(1440, Math.round(Number(document.getElementById("new-task-target").value) || 30))),
+              targetMin: toMinutesFromInput(document.getElementById("new-task-target").value, newTaskUnit, false),
+              targetUnit: newTaskUnit,
               actualMin: 0
             }
           : {
@@ -2224,27 +3103,23 @@
 
       // 前日からコピー
       document.getElementById("copy-prev-btn").addEventListener("click", () => {
-        const d = parseDateKey(selectedDateKey);
-        d.setDate(d.getDate() - 1);
-        const prevKey = formatDateKey(d);
-        const prevTasks = state.tasksByDate[prevKey] || [];
+        const prevKey = addDaysToKey(selectedDateKey, -1);
+        const prevTasks = getEffectiveTasks(prevKey);
         if (prevTasks.length === 0) {
           showToast("前日にコピー元のTodoがありません");
           return;
         }
         if (!state.tasksByDate[selectedDateKey]) state.tasksByDate[selectedDateKey] = [];
-        const existing = new Set(state.tasksByDate[selectedDateKey].map((t) => `${t.type}:${t.title}`));
+        const existing = new Set(getEffectiveTasks(selectedDateKey).map((t) => `${t.type}:${t.title}`));
         let added = 0;
         for (const t of prevTasks) {
           const sig = `${t.type}:${t.title}`;
           if (existing.has(sig)) continue;
-          state.tasksByDate[selectedDateKey].push(
-            t.type === "time"
-              ? { id: uid(), title: t.title, type: "time", targetMin: Number(t.targetMin) || 30, actualMin: 0 }
-              : { id: uid(), title: t.title, type: "check", done: false }
-          );
+          state.tasksByDate[selectedDateKey].push(createIndependentCopy(t));
+          existing.add(sig);
           added++;
         }
+        if (state.tasksByDate[selectedDateKey].length === 0) delete state.tasksByDate[selectedDateKey];
         saveState();
         renderCalendar();
         renderSelectedDay();
@@ -2258,14 +3133,21 @@
           return 0;
         }
         if (!state.tasksByDate[dateKey]) state.tasksByDate[dateKey] = [];
-        const existing = new Set(state.tasksByDate[dateKey].map((t) => `${t.type}:${t.title}`));
+        const existing = new Set(getEffectiveTasks(dateKey).map((t) => `${t.type}:${t.title}`));
         let added = 0;
         for (const tpl of state.templates) {
           const sig = `${tpl.type}:${tpl.title}`;
           if (existing.has(sig)) continue;
           state.tasksByDate[dateKey].push(
             tpl.type === "time"
-              ? { id: uid(), title: tpl.title, type: "time", targetMin: Number(tpl.targetMin) || 30, actualMin: 0 }
+              ? {
+                  id: uid(),
+                  title: tpl.title,
+                  type: "time",
+                  targetMin: Number(tpl.targetMin) || 30,
+                  targetUnit: tpl.targetUnit === "hour" ? "hour" : "min",
+                  actualMin: 0
+                }
               : { id: uid(), title: tpl.title, type: "check", done: false }
           );
           added++;
@@ -2307,7 +3189,7 @@
             let daysFilled = 0;
             for (let day = 1; day <= daysInMonth; day++) {
               const key = formatDateKey(new Date(viewYear, viewMonth, day));
-              if ((state.tasksByDate[key] || []).length === 0) {
+              if (getEffectiveTasks(key).length === 0) {
                 const added = applyTemplatesToDate(key);
                 if (added > 0) daysFilled++;
               }
@@ -2323,24 +3205,27 @@
 
       // 選択日すべてクリア
       document.getElementById("clear-day-btn").addEventListener("click", () => {
-        const list = state.tasksByDate[selectedDateKey] || [];
+        const list = getEffectiveTasks(selectedDateKey);
         if (list.length === 0) {
           showToast("クリアするTodoがありません");
           return;
         }
-        openConfirm(
-          "この日のTodoをクリア",
-          `${selectedDateKey} に登録された ${list.length}件 のTodoを削除します。よろしいですか？`,
-          "削除する",
-          () => {
-            for (const t of list) delete state.activeTimers[t.id];
-            delete state.tasksByDate[selectedDateKey];
-            saveState();
-            renderCalendar();
-            renderSelectedDay();
-            showToast("この日のTodoをクリアしました");
+        const hasRecur = list.some((t) => t.recurrenceId);
+        const msg = hasRecur
+          ? `${selectedDateKey} に表示されている ${list.length}件 のTodoをクリアします（繰り返しタスクはこの日のみ非表示になり、他の曜日は残ります）。よろしいですか？`
+          : `${selectedDateKey} に登録された ${list.length}件 のTodoを削除します。よろしいですか？`;
+        openConfirm("この日のTodoをクリア", msg, "クリアする", () => {
+          for (const t of list) {
+            delete state.activeTimers[t.id];
+            delete actualInputUnitByTask[t.id];
+            if (t.recurrenceId) markRuleSkippedOnDate(selectedDateKey, t.recurrenceId);
           }
-        );
+          delete state.tasksByDate[selectedDateKey];
+          saveState();
+          renderCalendar();
+          renderSelectedDay();
+          showToast("この日のTodoをクリアしました");
+        });
       });
 
       // 集計タブ描画
@@ -2352,10 +3237,12 @@
         let fullDays = 0;
         let totalMin = 0;
 
+        const todayKey = getTodayKey();
         for (let day = 1; day <= daysInMonth; day++) {
           const key = formatDateKey(new Date(viewYear, viewMonth, day));
           const s = getDaySummary(key);
-          if (s.count > 0) {
+          const hasActivity = s.doneCount > 0 || s.actualMin > 0;
+          if (s.count > 0 && (key <= todayKey || hasActivity)) {
             recordedDays++;
             sumPct += s.pct;
             if (s.pct === 100) fullDays++;
@@ -2366,8 +3253,8 @@
         document.getElementById("kpi-avg").textContent = recordedDays > 0 ? `${Math.round(sumPct / recordedDays)}%` : "-";
         document.getElementById("kpi-avg-sub").textContent = `記録日: ${recordedDays}日`;
         document.getElementById("kpi-full").textContent = `${fullDays}日`;
-        document.getElementById("kpi-time").textContent = `${totalMin}分`;
-        document.getElementById("kpi-time-sub").textContent = formatDuration(totalMin);
+        document.getElementById("kpi-time").textContent = formatMinutesCompact(totalMin);
+        document.getElementById("kpi-time-sub").textContent = `累計 ${totalMin}分`;
 
         // 連続達成ストリーク（今日から逆算。今日未登録なら昨日から判定）
         let streak = 0;
@@ -2389,6 +3276,472 @@
         document.getElementById("kpi-streak").textContent = `${streak}日`;
       }
 
+      // === タスク単体コピーモーダル ===
+      function renderCopyTaskDateChips() {
+        const el = document.getElementById("copy-task-date-chips");
+        el.innerHTML = copyTaskState.queuedDates.map((dk) =>
+          `<span class="date-chip">${formatDateWithDow(dk)}<button type="button" data-rm-date="${dk}" aria-label="削除">×</button></span>`
+        ).join("");
+        el.querySelectorAll("[data-rm-date]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            copyTaskState.queuedDates = copyTaskState.queuedDates.filter((x) => x !== btn.dataset.rmDate);
+            renderCopyTaskDateChips();
+          });
+        });
+      }
+
+      function renderCopyRangeDowPicker() {
+        renderDowPicker("copy-range-dow-picker", copyTaskState.rangeDays, (dow) => {
+          if (copyTaskState.rangeDays.includes(dow)) {
+            copyTaskState.rangeDays = copyTaskState.rangeDays.filter((d) => d !== dow);
+          } else {
+            copyTaskState.rangeDays = [...copyTaskState.rangeDays, dow].sort((a, b) => a - b);
+          }
+          renderCopyRangeDowPicker();
+        });
+      }
+
+      function setCopyTaskMode(mode) {
+        copyTaskState.mode = mode === "range" ? "range" : "dates";
+        document.getElementById("copy-mode-dates-btn").classList.toggle("active", copyTaskState.mode === "dates");
+        document.getElementById("copy-mode-range-btn").classList.toggle("active", copyTaskState.mode === "range");
+        document.getElementById("copy-mode-dates-panel").classList.toggle("hidden", copyTaskState.mode !== "dates");
+        document.getElementById("copy-mode-range-panel").classList.toggle("hidden", copyTaskState.mode !== "range");
+      }
+
+      function openCopyTaskModal(task) {
+        const nextKey = addDaysToKey(selectedDateKey, 1);
+        const selDate = parseDateKey(selectedDateKey);
+        const monthEndKey = formatDateKey(new Date(selDate.getFullYear(), selDate.getMonth() + 1, 0));
+        copyTaskState = {
+          task,
+          mode: "dates",
+          queuedDates: [],
+          rangeDays: [0, 1, 2, 3, 4, 5, 6]
+        };
+        const label = task.type === "time" ? `目標 ${formatMinutesCompact(Number(task.targetMin) || 30)}` : "チェック式";
+        document.getElementById("copy-task-modal-desc").textContent = `「${task.title}」（${label}）`;
+        document.getElementById("copy-task-date-input").value = nextKey;
+        document.getElementById("copy-range-start").value = nextKey;
+        document.getElementById("copy-range-end").value = monthEndKey >= nextKey ? monthEndKey : addDaysToKey(nextKey, 13);
+        document.getElementById("copy-task-skip-dup").checked = true;
+        setCopyTaskMode("dates");
+        renderCopyTaskDateChips();
+        renderCopyRangeDowPicker();
+        document.getElementById("copy-task-modal").classList.remove("hidden");
+      }
+
+      function closeCopyTaskModal() {
+        document.getElementById("copy-task-modal").classList.add("hidden");
+      }
+
+      document.getElementById("copy-mode-dates-btn").addEventListener("click", () => setCopyTaskMode("dates"));
+      document.getElementById("copy-mode-range-btn").addEventListener("click", () => setCopyTaskMode("range"));
+      document.getElementById("copy-task-add-date-btn").addEventListener("click", () => {
+        const val = document.getElementById("copy-task-date-input").value;
+        if (!val) return;
+        if (!copyTaskState.queuedDates.includes(val)) {
+          copyTaskState.queuedDates.push(val);
+          copyTaskState.queuedDates.sort();
+          renderCopyTaskDateChips();
+        }
+      });
+      document.querySelectorAll("[data-copy-quick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const dk = addDaysToKey(selectedDateKey, Number(btn.dataset.copyQuick) || 1);
+          if (!copyTaskState.queuedDates.includes(dk)) {
+            copyTaskState.queuedDates.push(dk);
+            copyTaskState.queuedDates.sort();
+            renderCopyTaskDateChips();
+          }
+        });
+      });
+      document.getElementById("copy-task-cancel-btn").addEventListener("click", closeCopyTaskModal);
+      document.getElementById("copy-task-modal").addEventListener("click", (e) => {
+        if (e.target.id === "copy-task-modal") closeCopyTaskModal();
+      });
+      document.getElementById("copy-task-submit-btn").addEventListener("click", () => {
+        const task = copyTaskState.task;
+        if (!task) return;
+        const skipDup = document.getElementById("copy-task-skip-dup").checked;
+        let targets = [];
+        if (copyTaskState.mode === "dates") {
+          targets = copyTaskState.queuedDates.length > 0
+            ? [...copyTaskState.queuedDates]
+            : [document.getElementById("copy-task-date-input").value].filter(Boolean);
+          if (targets.length === 0) {
+            showToast("コピー先の日付を指定してください");
+            return;
+          }
+        } else {
+          const s = document.getElementById("copy-range-start").value;
+          const eKey = document.getElementById("copy-range-end").value;
+          if (!s || !eKey || s > eKey) {
+            showToast("正しい期間を指定してください");
+            return;
+          }
+          if (copyTaskState.rangeDays.length === 0) {
+            showToast("対象の曜日を1つ以上選んでください");
+            return;
+          }
+          let cur = s;
+          let guard = 0;
+          while (cur <= eKey) {
+            if (guard++ >= 366) {
+              showToast("一度にコピーできる範囲は最大366日までです");
+              return;
+            }
+            if (copyTaskState.rangeDays.includes(parseDateKey(cur).getDay())) {
+              targets.push(cur);
+            }
+            cur = addDaysToKey(cur, 1);
+          }
+        }
+        const sig = `${task.type}:${task.title}`;
+        let copied = 0;
+        let skipped = 0;
+        for (const dk of targets) {
+          if (skipDup && getEffectiveTasks(dk).some((t) => `${t.type}:${t.title}` === sig)) {
+            skipped++;
+            continue;
+          }
+          if (!state.tasksByDate[dk]) state.tasksByDate[dk] = [];
+          state.tasksByDate[dk].push(createIndependentCopy(task));
+          copied++;
+        }
+        closeCopyTaskModal();
+        saveState();
+        renderCalendar();
+        renderSelectedDay();
+        if (copied > 0) {
+          showToast(skipped > 0 ? `${copied}日分にコピーしました（${skipped}日は重複スキップ）` : `${copied}日分にコピーしました`);
+        } else {
+          showToast("重複のためコピーをスキップしました");
+        }
+      });
+
+      // === 別の日からコピーモーダル ===
+      function renderCopyDayPreview() {
+        const srcKey = document.getElementById("copy-day-source-input").value;
+        const listEl = document.getElementById("copy-day-preview-list");
+        if (!srcKey) {
+          listEl.innerHTML = `<div class="modal-note">日付を選択してください</div>`;
+          return;
+        }
+        const tasks = getEffectiveTasks(srcKey);
+        if (tasks.length === 0) {
+          listEl.innerHTML = `<div class="modal-note">この日にはコピー元のTodoがありません</div>`;
+          return;
+        }
+        listEl.innerHTML = tasks.map((t, idx) => `
+          <label class="modal-preview-item">
+            <input type="checkbox" data-copy-idx="${idx}" checked>
+            <span style="flex:1;min-width:0;word-break:break-word;">${escapeHtml(t.title)}</span>
+            <span class="pill ${t.type === "time" ? "time" : ""}">${t.type === "time" ? formatMinutesCompact(Number(t.targetMin) || 30) : "チェック"}</span>
+          </label>
+        `).join("");
+      }
+
+      function openCopyDayModal() {
+        const prevKeys = Object.keys(state.tasksByDate).filter((k) => k < selectedDateKey && (state.tasksByDate[k] || []).length > 0).sort();
+        const defaultSrc = prevKeys.length > 0 ? prevKeys[prevKeys.length - 1] : addDaysToKey(selectedDateKey, -1);
+        document.getElementById("copy-day-source-input").value = defaultSrc;
+        document.getElementById("copy-day-skip-dup").checked = true;
+        renderCopyDayPreview();
+        document.getElementById("copy-day-modal").classList.remove("hidden");
+      }
+
+      function closeCopyDayModal() {
+        document.getElementById("copy-day-modal").classList.add("hidden");
+      }
+
+      document.getElementById("copy-from-date-btn").addEventListener("click", openCopyDayModal);
+      document.getElementById("copy-day-source-input").addEventListener("change", renderCopyDayPreview);
+      document.getElementById("copy-day-select-all-btn").addEventListener("click", () => {
+        document.querySelectorAll("#copy-day-preview-list input[type='checkbox']").forEach((cb) => { cb.checked = true; });
+      });
+      document.getElementById("copy-day-select-none-btn").addEventListener("click", () => {
+        document.querySelectorAll("#copy-day-preview-list input[type='checkbox']").forEach((cb) => { cb.checked = false; });
+      });
+      document.getElementById("copy-day-cancel-btn").addEventListener("click", closeCopyDayModal);
+      document.getElementById("copy-day-modal").addEventListener("click", (e) => {
+        if (e.target.id === "copy-day-modal") closeCopyDayModal();
+      });
+      document.getElementById("copy-day-submit-btn").addEventListener("click", () => {
+        const srcKey = document.getElementById("copy-day-source-input").value;
+        const tasks = srcKey ? getEffectiveTasks(srcKey) : [];
+        const checkedIdx = Array.from(document.querySelectorAll("#copy-day-preview-list input[type='checkbox']:checked"))
+          .map((cb) => Number(cb.dataset.copyIdx));
+        if (checkedIdx.length === 0) {
+          showToast("コピーするタスクを選んでください");
+          return;
+        }
+        const skipDup = document.getElementById("copy-day-skip-dup").checked;
+        const existing = new Set(getEffectiveTasks(selectedDateKey).map((t) => `${t.type}:${t.title}`));
+        if (!state.tasksByDate[selectedDateKey]) state.tasksByDate[selectedDateKey] = [];
+        let added = 0;
+        for (const i of checkedIdx) {
+          const t = tasks[i];
+          if (!t) continue;
+          const sig = `${t.type}:${t.title}`;
+          if (skipDup && existing.has(sig)) continue;
+          state.tasksByDate[selectedDateKey].push(createIndependentCopy(t));
+          existing.add(sig);
+          added++;
+        }
+        if (state.tasksByDate[selectedDateKey].length === 0) delete state.tasksByDate[selectedDateKey];
+        closeCopyDayModal();
+        saveState();
+        renderCalendar();
+        renderSelectedDay();
+        showToast(added > 0 ? `${added}件コピーしました` : "すでに同じ項目が登録されています");
+      });
+
+      // === 繰り返し設定・編集モーダル ===
+      function syncRecurTypeUI() {
+        document.getElementById("recur-type-time-btn").classList.toggle("active", recurModalState.type === "time");
+        document.getElementById("recur-type-check-btn").classList.toggle("active", recurModalState.type === "check");
+        document.getElementById("recur-target-wrap").classList.toggle("hidden", recurModalState.type !== "time");
+      }
+
+      function syncRecurUnitUI(nextUnit, convertValue = true) {
+        const input = document.getElementById("recur-target-input");
+        const prevUnit = recurModalState.unit;
+        recurModalState.unit = nextUnit === "hour" ? "hour" : "min";
+        if (convertValue && prevUnit !== recurModalState.unit) {
+          const curNum = Number(input.value);
+          const curValid = Number.isFinite(curNum) && curNum > 0;
+          input.value = recurModalState.unit === "hour"
+            ? (curValid ? formatHoursValue(Math.max(1, Math.min(1440, Math.round(curNum)))) : "1")
+            : (curValid ? String(Math.max(1, Math.min(1440, Math.round(curNum * 60)))) : "30");
+        }
+        input.min = recurModalState.unit === "hour" ? "0.05" : "1";
+        input.max = recurModalState.unit === "hour" ? "24" : "1440";
+        input.inputMode = recurModalState.unit === "hour" ? "decimal" : "numeric";
+        document.getElementById("recur-unit-min-btn").classList.toggle("active", recurModalState.unit === "min");
+        document.getElementById("recur-unit-hour-btn").classList.toggle("active", recurModalState.unit === "hour");
+        updateTargetPreview("recur-target-input", "recur-target-preview", recurModalState.unit);
+      }
+
+      function renderRecurModalDowPicker() {
+        renderDowPicker("recur-dow-picker", recurModalState.days, (dow) => {
+          if (recurModalState.days.includes(dow)) {
+            recurModalState.days = recurModalState.days.filter((d) => d !== dow);
+          } else {
+            recurModalState.days = [...recurModalState.days, dow].sort((a, b) => a - b);
+          }
+          renderRecurModalDowPicker();
+        });
+      }
+
+      function openRecurModal(mode, ruleId, sourceTask) {
+        const rule = ruleId ? findRule(ruleId) : null;
+        const unitInit = mode === "edit-rule" && rule
+          ? (rule.targetUnit === "hour" ? "hour" : "min")
+          : (sourceTask && sourceTask.targetUnit === "hour" ? "hour" : "min");
+        const typeInit = mode === "edit-rule" && rule ? rule.type : (sourceTask ? sourceTask.type : "time");
+        const targetMinInit = mode === "edit-rule" && rule
+          ? (Number(rule.targetMin) || 30)
+          : (sourceTask && sourceTask.type === "time" ? (Number(sourceTask.targetMin) || 30) : 30);
+
+        recurModalState = {
+          mode,
+          ruleId: rule ? rule.id : null,
+          sourceTaskId: sourceTask ? sourceTask.id : null,
+          type: typeInit,
+          unit: unitInit,
+          days: mode === "edit-rule" && rule ? [...rule.weekdays] : [parseDateKey(selectedDateKey).getDay()]
+        };
+
+        document.getElementById("recur-modal-title").textContent =
+          mode === "edit-rule" ? "繰り返しルールを編集" : "以降の繰り返しを設定";
+        document.getElementById("recur-title-input").value =
+          mode === "edit-rule" && rule ? rule.title : (sourceTask ? sourceTask.title : "");
+        document.getElementById("recur-target-input").value =
+          unitInit === "hour" ? formatHoursValue(targetMinInit) : String(targetMinInit);
+        document.getElementById("recur-start-input").value =
+          mode === "edit-rule" && rule ? rule.startDate : selectedDateKey;
+        document.getElementById("recur-end-input").value =
+          mode === "edit-rule" && rule && rule.endDate ? rule.endDate : "";
+        document.getElementById("recur-modal-note").textContent =
+          mode === "edit-rule"
+            ? "※変更は未操作の日から反映されます。すでに実績を記録した日の数値は維持されます。"
+            : (mode === "from-task" ? "※このタスクの今日の進行率は維持したまま、以降の指定曜日に追加されます。" : "");
+
+        syncRecurTypeUI();
+        syncRecurUnitUI(unitInit, false);
+        renderRecurModalDowPicker();
+        document.getElementById("recur-modal").classList.remove("hidden");
+      }
+
+      function closeRecurModal() {
+        document.getElementById("recur-modal").classList.add("hidden");
+      }
+
+      document.getElementById("open-new-recur-btn").addEventListener("click", () => openRecurModal("new", null, null));
+      document.getElementById("recur-type-time-btn").addEventListener("click", () => { recurModalState.type = "time"; syncRecurTypeUI(); });
+      document.getElementById("recur-type-check-btn").addEventListener("click", () => { recurModalState.type = "check"; syncRecurTypeUI(); });
+      document.getElementById("recur-unit-min-btn").addEventListener("click", () => syncRecurUnitUI("min", true));
+      document.getElementById("recur-unit-hour-btn").addEventListener("click", () => syncRecurUnitUI("hour", true));
+      document.getElementById("recur-target-input").addEventListener("input", () => {
+        updateTargetPreview("recur-target-input", "recur-target-preview", recurModalState.unit);
+      });
+      document.getElementById("recur-cancel-btn").addEventListener("click", closeRecurModal);
+      document.getElementById("recur-modal").addEventListener("click", (e) => {
+        if (e.target.id === "recur-modal") closeRecurModal();
+      });
+      document.getElementById("recur-modal-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("recur-title-input").value.trim();
+        const startDate = document.getElementById("recur-start-input").value;
+        const endDate = document.getElementById("recur-end-input").value || null;
+        if (!title) { showToast("タスク名を入力してください"); return; }
+        if (!startDate) { showToast("開始日を指定してください"); return; }
+        if (endDate && endDate < startDate) { showToast("終了日は開始日以降を指定してください"); return; }
+        if (recurModalState.days.length === 0) { showToast("繰り返す曜日を1つ以上選んでください"); return; }
+
+        const payload = recurModalState.type === "time"
+          ? {
+              title,
+              type: "time",
+              targetMin: toMinutesFromInput(document.getElementById("recur-target-input").value, recurModalState.unit, false),
+              targetUnit: recurModalState.unit,
+              weekdays: [...recurModalState.days].sort((a, b) => a - b),
+              startDate,
+              endDate
+            }
+          : {
+              title,
+              type: "check",
+              weekdays: [...recurModalState.days].sort((a, b) => a - b),
+              startDate,
+              endDate
+            };
+
+        if (recurModalState.mode === "edit-rule" && recurModalState.ruleId) {
+          const rule = findRule(recurModalState.ruleId);
+          if (rule) Object.assign(rule, payload);
+          showToast("繰り返しルールを更新しました");
+        } else {
+          const newRule = { id: `rule_${uid()}`, ...payload };
+          state.recurrenceRules.push(newRule);
+          if (recurModalState.mode === "from-task" && recurModalState.sourceTaskId && startDate <= selectedDateKey) {
+            const src = (state.tasksByDate[selectedDateKey] || []).find((x) => x.id === recurModalState.sourceTaskId);
+            if (src) src.recurrenceId = newRule.id;
+          }
+          showToast(`繰り返し（${formatWeekdaysLabel(newRule.weekdays)}）を設定しました`);
+        }
+        closeRecurModal();
+        saveState();
+        renderAll();
+      });
+
+      // === 繰り返しタスク削除選択モーダル ===
+      function openDeleteRecurModal(task, rule, dateKey) {
+        deleteRecurState = { taskId: task.id, ruleId: rule.id, dateKey };
+        document.getElementById("delete-recur-msg").textContent =
+          `「${task.title}」（${formatRecurrenceBadge(rule.weekdays).replace(/^↻\s*/, "")}）の削除方法を選んでください。`;
+        document.getElementById("delete-recur-modal").classList.remove("hidden");
+      }
+
+      function closeDeleteRecurModal() {
+        document.getElementById("delete-recur-modal").classList.add("hidden");
+      }
+
+      document.getElementById("delete-recur-cancel-btn").addEventListener("click", closeDeleteRecurModal);
+      document.getElementById("delete-recur-modal").addEventListener("click", (e) => {
+        if (e.target.id === "delete-recur-modal") closeDeleteRecurModal();
+      });
+      document.getElementById("delete-recur-only-btn").addEventListener("click", () => {
+        const { taskId, ruleId, dateKey } = deleteRecurState;
+        delete state.activeTimers[taskId];
+        delete actualInputUnitByTask[taskId];
+        if (state.tasksByDate[dateKey]) {
+          state.tasksByDate[dateKey] = state.tasksByDate[dateKey].filter((x) => x.id !== taskId);
+          if (state.tasksByDate[dateKey].length === 0) delete state.tasksByDate[dateKey];
+        }
+        markRuleSkippedOnDate(dateKey, ruleId);
+        closeDeleteRecurModal();
+        saveState();
+        renderAll();
+        showToast("この日だけ削除しました");
+      });
+      document.getElementById("delete-recur-future-btn").addEventListener("click", () => {
+        const { taskId, ruleId, dateKey } = deleteRecurState;
+        delete state.activeTimers[taskId];
+        delete actualInputUnitByTask[taskId];
+        if (state.tasksByDate[dateKey]) {
+          state.tasksByDate[dateKey] = state.tasksByDate[dateKey].filter((x) => x.id !== taskId);
+          if (state.tasksByDate[dateKey].length === 0) delete state.tasksByDate[dateKey];
+        }
+        const rule = findRule(ruleId);
+        if (rule) {
+          if (dateKey <= rule.startDate) {
+            state.recurrenceRules = state.recurrenceRules.filter((r) => r.id !== ruleId);
+          } else {
+            rule.endDate = addDaysToKey(dateKey, -1);
+          }
+        }
+        closeDeleteRecurModal();
+        saveState();
+        renderAll();
+        showToast("この日以降の繰り返しを停止しました");
+      });
+
+      // === 集計・設定タブ：繰り返しルール一覧 ===
+      function renderRecurrences() {
+        const listEl = document.getElementById("recur-list");
+        if (!listEl) return;
+        if (state.recurrenceRules.length === 0) {
+          listEl.innerHTML = `<div class="empty-state"><strong>繰り返しルールはまだありません</strong><span>カレンダー画面の追加フォームや、各タスクの「↻」ボタンからも設定できます</span></div>`;
+          return;
+        }
+        listEl.innerHTML = state.recurrenceRules.map((rule) => `
+          <div class="recur-item" data-rule-id="${escapeHtml(rule.id)}">
+            <div class="recur-item-info">
+              <div class="recur-item-top">
+                <span class="tpl-name">${escapeHtml(rule.title)}</span>
+                <span class="pill ${rule.type === "time" ? "time" : ""}">${rule.type === "time" ? `目標 ${formatMinutesCompact(Number(rule.targetMin) || 30)}` : "チェック式"}</span>
+                <span class="pill recur">${formatRecurrenceBadge(rule.weekdays)}</span>
+              </div>
+              <div class="recur-item-sub">${escapeHtml(rule.startDate)} 〜 ${rule.endDate ? escapeHtml(rule.endDate) : "無期限"}</div>
+            </div>
+            <div class="recur-item-actions">
+              <button type="button" class="mini-icon-btn" data-action="edit-rule" aria-label="編集">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button type="button" class="mini-icon-btn danger" data-action="del-rule" aria-label="削除">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll('[data-action="edit-rule"]').forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openRecurModal("edit-rule", btn.closest(".recur-item").dataset.ruleId, null);
+          });
+        });
+        listEl.querySelectorAll('[data-action="del-rule"]').forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ruleId = btn.closest(".recur-item").dataset.ruleId;
+            const rule = findRule(ruleId);
+            if (!rule) return;
+            openConfirm(
+              "繰り返しルールを削除",
+              `「${rule.title}」の繰り返し設定を削除します。すでに記録済みの過去の数値は残ります。`,
+              "削除する",
+              () => {
+                state.recurrenceRules = state.recurrenceRules.filter((r) => r.id !== ruleId);
+                saveState();
+                renderAll();
+                showToast("繰り返しルールを削除しました");
+              }
+            );
+          });
+        });
+      }
+
       // テンプレート管理
       function setNewTplType(type) {
         newTplType = type;
@@ -2400,6 +3753,35 @@
       document.getElementById("tpl-type-time-btn").addEventListener("click", () => setNewTplType("time"));
       document.getElementById("tpl-type-check-btn").addEventListener("click", () => setNewTplType("check"));
 
+      function setNewTplUnit(nextUnit, convertValue = true) {
+        const input = document.getElementById("new-tpl-target");
+        const prevUnit = newTplUnit;
+        newTplUnit = nextUnit === "hour" ? "hour" : "min";
+        if (convertValue && prevUnit !== newTplUnit) {
+          const curNum = Number(input.value);
+          const curValid = Number.isFinite(curNum) && curNum > 0;
+          if (newTplUnit === "hour") {
+            input.value = curValid ? formatHoursValue(Math.max(1, Math.min(1440, Math.round(curNum)))) : "1";
+          } else {
+            input.value = curValid ? String(Math.max(1, Math.min(1440, Math.round(curNum * 60)))) : "30";
+          }
+        }
+        input.min = newTplUnit === "hour" ? "0.05" : "1";
+        input.max = newTplUnit === "hour" ? "24" : "1440";
+        input.inputMode = newTplUnit === "hour" ? "decimal" : "numeric";
+        document.getElementById("tpl-unit-min-btn").classList.toggle("active", newTplUnit === "min");
+        document.getElementById("tpl-unit-hour-btn").classList.toggle("active", newTplUnit === "hour");
+        renderPresets("new-tpl-presets", "new-tpl-target", "new-tpl-target-preview", newTplUnit);
+        updateTargetPreview("new-tpl-target", "new-tpl-target-preview", newTplUnit);
+      }
+
+      document.getElementById("tpl-unit-min-btn").addEventListener("click", () => setNewTplUnit("min", true));
+      document.getElementById("tpl-unit-hour-btn").addEventListener("click", () => setNewTplUnit("hour", true));
+      document.getElementById("new-tpl-target").addEventListener("input", () => {
+        updateTargetPreview("new-tpl-target", "new-tpl-target-preview", newTplUnit);
+      });
+      setNewTplUnit("min", false);
+
       function renderTemplates() {
         const listEl = document.getElementById("tpl-list");
         if (state.templates.length === 0) {
@@ -2410,7 +3792,7 @@
           <div class="tpl-item" data-tpl-id="${escapeHtml(tpl.id)}">
             <div class="tpl-item-info">
               <span class="tpl-name">${escapeHtml(tpl.title)}</span>
-              <span class="pill ${tpl.type === "time" ? "time" : ""}">${tpl.type === "time" ? `目標 ${Number(tpl.targetMin) || 30}分` : "チェック式"}</span>
+              <span class="pill ${tpl.type === "time" ? "time" : ""}">${tpl.type === "time" ? `目標 ${formatMinutesCompact(Number(tpl.targetMin) || 30)}` : "チェック式"}</span>
             </div>
             <button type="button" class="mini-icon-btn danger" data-action="del-tpl" aria-label="テンプレート削除">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
@@ -2443,7 +3825,8 @@
               id: uid(),
               title,
               type: "time",
-              targetMin: Math.max(1, Math.min(1440, Math.round(Number(document.getElementById("new-tpl-target").value) || 30)))
+              targetMin: toMinutesFromInput(document.getElementById("new-tpl-target").value, newTplUnit, false),
+              targetUnit: newTplUnit
             }
           : { id: uid(), title, type: "check" };
         state.templates.push(item);
@@ -2467,19 +3850,35 @@
       }
 
       document.getElementById("export-csv-btn").addEventListener("click", () => {
-        const keys = Object.keys(state.tasksByDate).sort();
-        const rows = [["日付", "タスク名", "方式", "実績(分)", "目標(分)", "完了", "達成率(%)", "日次メモ"]];
+        const keySet = new Set(Object.keys(state.tasksByDate));
+        const todayKey = getTodayKey();
+        if (state.recurrenceRules.length > 0) {
+          const starts = state.recurrenceRules.map((r) => r.startDate).filter(Boolean).sort();
+          if (starts.length > 0) {
+            let cur = starts[0];
+            let guard = 0;
+            while (cur <= todayKey && guard++ < 3660) {
+              if (getEffectiveTasks(cur).length > 0) keySet.add(cur);
+              cur = addDaysToKey(cur, 1);
+            }
+          }
+        }
+        const keys = Array.from(keySet).sort();
+        const rows = [["日付", "タスク名", "方式", "実績(分)", "目標(分)", "目標表示", "完了", "達成率(%)", "繰り返し", "日次メモ"]];
         for (const key of keys) {
           const memo = (state.memosByDate[key] || "").replace(/\r?\n/g, " ");
-          for (const t of state.tasksByDate[key]) {
+          for (const t of getEffectiveTasks(key)) {
+            const rule = t.recurrenceId ? findRule(t.recurrenceId) : null;
             rows.push([
               key,
               t.title,
               t.type === "time" ? "時間式" : "チェック式",
               t.type === "time" ? Number(t.actualMin) || 0 : "",
               t.type === "time" ? Number(t.targetMin) || 1 : "",
+              t.type === "time" ? formatMinutesCompact(Number(t.targetMin) || 1) : "",
               t.type === "check" ? (t.done ? "済" : "未") : (getTaskPct(t) >= 100 ? "済" : "未"),
               Math.round(getTaskPct(t)),
+              rule ? formatRecurrenceBadge(rule.weekdays).replace(/^↻\s*/, "") : "",
               memo
             ]);
           }
@@ -2519,6 +3918,8 @@
                   tasksByDate: parsed.tasksByDate || {},
                   memosByDate: parsed.memosByDate && typeof parsed.memosByDate === "object" ? parsed.memosByDate : {},
                   templates: Array.isArray(parsed.templates) ? parsed.templates : [],
+                  recurrenceRules: Array.isArray(parsed.recurrenceRules) ? parsed.recurrenceRules : [],
+                  skippedRecurrences: parsed.skippedRecurrences && typeof parsed.skippedRecurrences === "object" ? parsed.skippedRecurrences : {},
                   activeTimers: {}
                 };
                 saveState();
@@ -2537,7 +3938,7 @@
       document.getElementById("reset-all-btn").addEventListener("click", () => {
         openConfirm(
           "全データを消去",
-          "すべてのTodo・メモ・テンプレートを完全に削除します。この操作は元に戻せません。",
+          "すべてのTodo・メモ・テンプレート・繰り返し設定を完全に削除します。この操作は元に戻せません。",
           "すべて削除",
           () => {
             state = createDefaultState();
@@ -2554,6 +3955,7 @@
         if (activeTab === "stats") {
           renderStats();
           renderTemplates();
+          renderRecurrences();
         }
       }
 
